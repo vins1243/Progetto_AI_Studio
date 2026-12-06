@@ -83,7 +83,8 @@ import {
   Headphones,
   Share2,
   FileAudio,
-  Settings
+  Settings,
+  MoreHorizontal
 } from 'lucide-react';
 
 import LandingPage from './components/LandingPage.jsx';
@@ -700,6 +701,7 @@ function MainAppContent() {
   const [lessonChatMessages, setLessonChatMessages] = useState([]);
   const [lessonChatInput, setLessonChatInput] = useState('');
   const [isLessonChatLoading, setIsLessonChatLoading] = useState(false);
+  const [lessonMenuOpen, setLessonMenuOpen] = useState(null); // 'audio' | 'more' | null
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.title = "MinervaAI";
@@ -4541,9 +4543,14 @@ function MainAppContent() {
             </button>
             
             <div 
-              onClick={() => setCurrentView('chat')}
+              onClick={() => {
+                handleStopSpeaking();
+                setLessonMenuOpen(null);
+                setCurrentView('chat');
+                setHomeTab('projects');
+              }}
               className="flex items-center gap-2 cursor-pointer select-none group min-w-0"
-              title="MinervaAI"
+              title="Torna alla Home di MinervaAI"
             >
               <img 
                 src={logoImg} 
@@ -4657,14 +4664,16 @@ function MainAppContent() {
             <span className="hidden sm:inline">{theme === 'dark' ? 'Chiaro' : 'Scuro'}</span>
           </button>
 
-          <button 
-            onClick={handleStartWizard}
-            className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 hover:from-indigo-600 hover:to-blue-500 text-white px-3 sm:px-4 py-2 rounded-full shadow-lg shadow-indigo-700/30 transition transform active:scale-95 whitespace-nowrap shrink-0"
-          >
-            <Sparkles size={15} className="shrink-0" />
-            <span className="sm:hidden">Nuova</span>
-            <span className="hidden sm:inline">Crea guida allo studio</span>
-          </button>
+          {currentView !== 'wizard' && (
+            <button 
+              onClick={handleStartWizard}
+              className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 hover:from-indigo-600 hover:to-blue-500 text-white px-3 sm:px-4 py-2 rounded-full shadow-lg shadow-indigo-700/30 transition transform active:scale-95 whitespace-nowrap shrink-0"
+            >
+              <Sparkles size={15} className="shrink-0" />
+              <span className="sm:hidden">Nuova</span>
+              <span className="hidden sm:inline">Crea guida allo studio</span>
+            </button>
+          )}
           </div>
         </header>
 
@@ -4672,7 +4681,63 @@ function MainAppContent() {
         {/* VISTA 1: WIZARD                                               */}
         {/* ------------------------------------------------------------- */}
         {currentView === 'wizard' && (
-          <main className="flex-1 overflow-y-auto px-4 md:px-8 py-8 max-w-2xl mx-auto w-full flex flex-col justify-center">
+          <main className="flex-1 overflow-y-auto px-4 md:px-8 py-6 sm:py-8 max-w-2xl mx-auto w-full flex flex-col justify-center">
+            {/* INDICATORE STEPPER 3 PASSI */}
+            <div className="mb-5 px-1">
+              <div className="flex items-center justify-between gap-2">
+                {[
+                  { num: 1, label: 'Data Esame' },
+                  { num: 2, label: 'Metodo & Stile' },
+                  { num: 3, label: 'Fonti & File' }
+                ].map((step, idx) => {
+                  const isActive = wizardStep === step.num;
+                  const isDone = wizardStep > step.num;
+                  return (
+                    <React.Fragment key={step.num}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (step.num < wizardStep) setWizardStep(step.num);
+                        }}
+                        disabled={step.num > wizardStep}
+                        className={`flex items-center gap-2 text-xs font-bold transition ${
+                          isActive
+                            ? 'text-indigo-600 dark:text-indigo-300'
+                            : isDone
+                              ? 'text-emerald-600 dark:text-emerald-400 cursor-pointer hover:opacity-80'
+                              : 'text-slate-400 dark:text-gray-500 cursor-default'
+                        }`}
+                      >
+                        <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold border transition shrink-0 ${
+                          isActive
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-600/30'
+                            : isDone
+                              ? 'bg-emerald-500 text-white border-emerald-500'
+                              : theme === 'light'
+                                ? 'bg-white border-slate-300 text-slate-400'
+                                : 'bg-geminiDarkSecondary border-geminiBorder text-gray-500'
+                        }`}>
+                          {isDone ? <Check size={12} /> : step.num}
+                        </span>
+                        <span className="hidden sm:inline">{step.label}</span>
+                      </button>
+                      {idx < 2 && (
+                        <div className={`flex-1 h-0.5 rounded-full transition ${
+                          wizardStep > step.num
+                            ? 'bg-emerald-500'
+                            : theme === 'light'
+                              ? 'bg-slate-200'
+                              : 'bg-geminiBorder'
+                        }`} />
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+              <div className="mt-2 text-center sm:hidden text-[11px] font-bold text-indigo-500">
+                Passo {wizardStep} di 3 · {wizardStep === 1 ? 'Data Esame' : wizardStep === 2 ? 'Metodo & Stile' : 'Fonti & File'}
+              </div>
+            </div>
             {wizardStep === 1 && (
               <div className={`border p-6 sm:p-8 rounded-3xl shadow-2xl space-y-6 transition ${
                 theme === 'light'
@@ -5178,65 +5243,23 @@ function MainAppContent() {
             
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-geminiBorder/40">
               <button 
-                onClick={() => setCurrentView('chat')}
-                className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-white transition"
+                onClick={() => {
+                  setHomeTab('projects');
+                  setCurrentView('chat');
+                }}
+                className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition ${
+                  theme === 'light'
+                    ? 'bg-white hover:bg-rose-50 text-slate-700 border-rose-200'
+                    : 'bg-geminiDarkSecondary hover:bg-geminiHover text-gray-300 border-geminiBorder'
+                }`}
               >
                 <ArrowLeft size={14} />
-                <span>Torna alla Chat</span>
+                <span>Torna alla Home</span>
               </button>
-              <div className="flex items-center gap-2 flex-wrap">
-                <button
-                  onClick={() => setCurrentView('concept_maps')}
-                  className="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-semibold shadow-sm transition"
-                >
-                  <Network size={13} />
-                  <span>Mappe ({(activeProject?.conceptMaps || []).length})</span>
-                </button>
-                <button
-                  onClick={() => setIsOralExamOpen(true)}
-                  className="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-semibold shadow-sm transition"
-                  title="Simula un esame orale con il Professore AI a voce"
-                >
-                  <GraduationCap size={13} />
-                  <span>Esame Orale</span>
-                </button>
-                <button
-                  onClick={() => setIsLectureRecorderOpen(true)}
-                  className="text-xs bg-rose-600 hover:bg-rose-500 text-white px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-semibold shadow-sm transition"
-                  title="Registra una lezione in aula o carica un audio per sbobinarla"
-                >
-                  <FileAudio size={13} />
-                  <span>Sbobina Aula</span>
-                </button>
-                <button
-                  onClick={() => setIsErrorBankOpen(true)}
-                  className="text-xs bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-full flex items-center gap-1.5 font-semibold transition"
-                >
-                  <AlertTriangle size={13} />
-                  <span>Errori ({(activeProject?.errorBank || []).length})</span>
-                </button>
-                <button
-                  onClick={() => setIsGlossaryOpen(true)}
-                  className="text-xs bg-slate-100 dark:bg-geminiDarkSecondary hover:bg-indigo-500/15 border border-geminiBorder px-3 py-1.5 rounded-full flex items-center gap-1.5 font-semibold transition"
-                >
-                  <BookMarked size={13} className="text-indigo-500" />
-                  <span>Glossario</span>
-                </button>
-                <button
-                  onClick={handleDownloadFullCoursePDF}
-                  className="text-xs bg-slate-100 dark:bg-geminiDarkSecondary hover:bg-indigo-500/15 border border-geminiBorder px-3 py-1.5 rounded-full flex items-center gap-1.5 font-semibold transition"
-                  title="Esporta tutto il corso in un unico PDF rilegato con copertina e indice"
-                >
-                  <Download size={13} className="text-indigo-500" />
-                  <span>PDF Corso</span>
-                </button>
-                <button
-                  onClick={() => openBillingWithReason('')}
-                  className="text-xs bg-blue-600/15 hover:bg-blue-600/25 text-blue-400 border border-blue-500/30 px-3 py-1.5 rounded-full flex items-center gap-1.5 font-semibold transition"
-                >
-                  <Zap size={13} />
-                  <span>{isPro ? `Piano ${currentTierLabel}` : 'Scegli Piano'}</span>
-                </button>
+              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-gray-400">
+                <span>{(activeProject?.schedule || []).length} giorni</span>
+                <span>•</span>
+                <span>{calculateGlobalProgress().completed}/{calculateGlobalProgress().total} lezioni completate</span>
               </div>
             </div>
 
@@ -5410,6 +5433,152 @@ function MainAppContent() {
 
             </div>
 
+            {/* STRUMENTI AI DEL CORSO (GRIGLIA CHIARA E AUTO-ESPLICATIVA) */}
+            <section className="space-y-3 pb-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-600 dark:text-gray-300">
+                    Strumenti AI del Corso
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-gray-400">
+                    Tutte le funzioni avanzate per preparare questo esame al massimo.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsOralExamOpen(true)}
+                  className={`group text-left p-4 rounded-2xl border transition hover:-translate-y-0.5 flex items-start gap-3 ${
+                    theme === 'light'
+                      ? 'bg-white border-rose-200/80 hover:border-indigo-400 shadow-sm hover:shadow-md'
+                      : 'bg-geminiDarkSecondary border-geminiBorder hover:border-indigo-500/60'
+                  }`}
+                >
+                  <div className="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-500 group-hover:bg-indigo-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
+                    <GraduationCap size={19} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">Esame Orale AI</div>
+                    <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5 leading-snug">
+                      Simula un&apos;interrogazione a voce col Professore AI
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setCurrentView('concept_maps')}
+                  className={`group text-left p-4 rounded-2xl border transition hover:-translate-y-0.5 flex items-start gap-3 ${
+                    theme === 'light'
+                      ? 'bg-white border-rose-200/80 hover:border-emerald-400 shadow-sm hover:shadow-md'
+                      : 'bg-geminiDarkSecondary border-geminiBorder hover:border-emerald-500/60'
+                  }`}
+                >
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
+                    <Network size={19} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">Mappe Concettuali</span>
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+                        {(activeProject?.conceptMaps || []).length}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5 leading-snug">
+                      Schemi visivi interattivi ed esportabili in PNG
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsLectureRecorderOpen(true)}
+                  className={`group text-left p-4 rounded-2xl border transition hover:-translate-y-0.5 flex items-start gap-3 ${
+                    theme === 'light'
+                      ? 'bg-white border-rose-200/80 hover:border-rose-400 shadow-sm hover:shadow-md'
+                      : 'bg-geminiDarkSecondary border-geminiBorder hover:border-rose-500/60'
+                  }`}
+                >
+                  <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 group-hover:bg-rose-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
+                    <FileAudio size={19} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">Sbobina Aula</div>
+                    <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5 leading-snug">
+                      Registra la lezione o carica un audio da trascrivere
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsErrorBankOpen(true)}
+                  className={`group text-left p-4 rounded-2xl border transition hover:-translate-y-0.5 flex items-start gap-3 ${
+                    theme === 'light'
+                      ? 'bg-white border-rose-200/80 hover:border-amber-400 shadow-sm hover:shadow-md'
+                      : 'bg-geminiDarkSecondary border-geminiBorder hover:border-amber-500/60'
+                  }`}
+                >
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 group-hover:bg-amber-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
+                    <AlertTriangle size={19} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">Banca Errori</span>
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300">
+                        {(activeProject?.errorBank || []).length}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5 leading-snug">
+                      Ripassa gli errori raccolti da Quiz e Vero/Falso
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsGlossaryOpen(true)}
+                  className={`group text-left p-4 rounded-2xl border transition hover:-translate-y-0.5 flex items-start gap-3 ${
+                    theme === 'light'
+                      ? 'bg-white border-rose-200/80 hover:border-indigo-400 shadow-sm hover:shadow-md'
+                      : 'bg-geminiDarkSecondary border-geminiBorder hover:border-indigo-500/60'
+                  }`}
+                >
+                  <div className="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-500 group-hover:bg-purple-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
+                    <BookMarked size={19} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">Glossario &amp; Formule</div>
+                    <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5 leading-snug">
+                      Definizioni, cut-off e formule estratte dal corso
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadFullCoursePDF}
+                  className={`group text-left p-4 rounded-2xl border transition hover:-translate-y-0.5 flex items-start gap-3 ${
+                    theme === 'light'
+                      ? 'bg-white border-rose-200/80 hover:border-blue-400 shadow-sm hover:shadow-md'
+                      : 'bg-geminiDarkSecondary border-geminiBorder hover:border-blue-500/60'
+                  }`}
+                >
+                  <div className="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-500 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
+                    <Download size={19} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">Esporta PDF Corso</div>
+                    <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5 leading-snug">
+                      Scarica tutte le lezioni in un&apos;unica dispensa rilegata
+                    </p>
+                  </div>
+                </button>
+              </div>
+            </section>
+
           </main>
         )}
 
@@ -5444,7 +5613,7 @@ function MainAppContent() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3 flex-wrap">
                 <div className="bg-geminiDark px-4 py-2.5 rounded-2xl border border-geminiBorder text-center">
                   <div className="text-[10px] text-gray-400 uppercase font-bold">Giorni Totali</div>
                   <div className="text-lg font-bold text-blue-400">{activeProject?.schedule?.length || 0}</div>
@@ -5453,6 +5622,31 @@ function MainAppContent() {
                   <div className="text-[10px] text-gray-400 uppercase font-bold">Completamento</div>
                   <div className="text-lg font-bold text-emerald-400">{calculateGlobalProgress().percent}%</div>
                 </div>
+                {(activeProject?.schedule || []).length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const schedule = activeProject?.schedule || [];
+                      const nextDay = schedule.find(d => (d.topics || []).some(t => !t.completed)) || schedule[0];
+                      const nextTopic = (nextDay?.topics || []).find(t => !t.completed) || nextDay?.topics?.[0];
+                      if (!nextDay) return;
+                      setSelectedDayNumber(nextDay.dayNumber);
+                      setSelectedTopicId(nextTopic?.id || null);
+                      setLessonChatMessages([]);
+                      setFloatingPopup(null);
+                      setSelectedImageEl(null);
+                      setImageBoxRect(null);
+                      setPreviousLessonBackup(null);
+                      lastLoadedTopicIdRef.current = null;
+                      setCurrentView('day_detail');
+                    }}
+                    className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-xs font-bold shadow-md shadow-indigo-600/25 transition"
+                  >
+                    <Sparkles size={14} />
+                    <span>Riprendi studio</span>
+                    <ArrowRight size={14} />
+                  </button>
+                )}
               </div>
             </div>
 
@@ -5586,65 +5780,245 @@ function MainAppContent() {
                 </div>
               </div>
               
-              <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5 sm:pb-0 flex-nowrap sm:flex-wrap">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap relative">
+                {lessonMenuOpen && (
+                  <div
+                    className="fixed inset-0 z-30"
+                    onClick={() => setLessonMenuOpen(null)}
+                  />
+                )}
+
                 <PomodoroStreakBar />
-                {/* ESAME ORALE VOCALE */}
+
+                {/* MENU AUDIO UNIFICATO (TTS + VELOCITÀ + PODCAST) */}
+                <div className="relative z-40">
+                  <button
+                    type="button"
+                    onClick={() => setLessonMenuOpen((prev) => (prev === 'audio' ? null : 'audio'))}
+                    className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border transition ${
+                      isSpeakingLesson
+                        ? 'bg-rose-600 text-white border-rose-500 shadow-sm'
+                        : lessonMenuOpen === 'audio'
+                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                          : theme === 'light'
+                            ? 'bg-white hover:bg-rose-50 text-slate-800 border-rose-200'
+                            : 'bg-geminiDark hover:bg-geminiHover text-gray-200 border-geminiBorder'
+                    }`}
+                    title="Ascolta la lezione o genera un Podcast"
+                  >
+                    {isSpeakingLesson ? <VolumeX size={14} /> : <Headphones size={14} className={lessonMenuOpen === 'audio' ? 'text-white' : 'text-indigo-500'} />}
+                    <span>{isSpeakingLesson ? 'In lettura' : 'Audio'}</span>
+                    <ChevronDown size={12} className={`transition-transform ${lessonMenuOpen === 'audio' ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  {lessonMenuOpen === 'audio' && (
+                    <div className={`absolute right-0 top-10 w-64 rounded-2xl border shadow-2xl p-2.5 space-y-2 z-50 animate-popup ${
+                      theme === 'light'
+                        ? 'bg-white border-rose-200 text-slate-800'
+                        : 'bg-geminiDarkSecondary border-geminiBorder text-gray-100'
+                    }`}>
+                      <div className="px-2 pt-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                        Studio in Audio
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleToggleSpeakLesson();
+                          setLessonMenuOpen(null);
+                        }}
+                        disabled={!currentSelectedTopic?.lesson}
+                        className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition disabled:opacity-40 ${
+                          isSpeakingLesson
+                            ? 'bg-rose-500 text-white'
+                            : theme === 'light'
+                              ? 'bg-rose-50/70 hover:bg-rose-100 text-slate-900'
+                              : 'bg-geminiDark hover:bg-geminiHover text-gray-100'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          {isSpeakingLesson ? <VolumeX size={15} /> : <Volume2 size={15} className="text-teal-500" />}
+                          <span>{isSpeakingLesson ? 'Ferma lettura vocale' : 'Leggi ad alta voce'}</span>
+                        </span>
+                        <span className="text-[10px] opacity-75 font-mono">{speechRate}x</span>
+                      </button>
+
+                      <div className="px-2 py-1 flex items-center justify-between gap-1">
+                        <span className="text-[11px] font-semibold text-slate-500 dark:text-gray-400">Velocità voce</span>
+                        <div className="flex items-center gap-1">
+                          {[0.85, 1, 1.25, 1.5].map((rate) => (
+                            <button
+                              key={rate}
+                              type="button"
+                              onClick={() => setSpeechRate(rate)}
+                              className={`px-2 py-1 rounded-lg text-[10px] font-bold font-mono transition ${
+                                speechRate === rate
+                                  ? 'bg-indigo-600 text-white'
+                                  : theme === 'light'
+                                    ? 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                                    : 'bg-geminiDark hover:bg-geminiHover text-gray-300'
+                              }`}
+                            >
+                              {rate}x
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="border-t border-geminiBorder/40 pt-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLessonMenuOpen(null);
+                            setIsPodcastOpen(true);
+                          }}
+                          disabled={!currentSelectedTopic?.lesson}
+                          className={`w-full flex items-start gap-2.5 px-3 py-2.5 rounded-xl text-left transition disabled:opacity-40 ${
+                            theme === 'light'
+                              ? 'hover:bg-fuchsia-50 text-slate-800'
+                              : 'hover:bg-geminiHover text-gray-100'
+                          }`}
+                        >
+                          <Headphones size={16} className="text-fuchsia-500 shrink-0 mt-0.5" />
+                          <div>
+                            <div className="text-xs font-bold">Podcast di ripasso</div>
+                            <div className="text-[10px] text-slate-500 dark:text-gray-400">Dialogo audio 3-5 min tra 2 speaker</div>
+                          </div>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* ESAME ORALE VOCALE (SEMPRE CHIARO CON ETICHETTA) */}
                 <button
-                  onClick={() => setIsOralExamOpen(true)}
+                  type="button"
+                  onClick={() => {
+                    setLessonMenuOpen(null);
+                    setIsOralExamOpen(true);
+                  }}
                   disabled={!currentSelectedTopic?.lesson}
-                  className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-xl border bg-indigo-500/10 hover:bg-indigo-500/20 disabled:opacity-40 text-indigo-600 dark:text-indigo-300 border-indigo-500/30 transition"
+                  className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border bg-indigo-500/10 hover:bg-indigo-500/20 disabled:opacity-40 text-indigo-600 dark:text-indigo-300 border-indigo-500/30 transition"
                   title="Simula interrogazione orale a voce su questa lezione"
                 >
                   <GraduationCap size={14} />
-                  <span className="hidden lg:inline">Orale</span>
+                  <span>Orale</span>
                 </button>
-                {/* PODCAST DI RIPASSO */}
-                <button
-                  onClick={() => setIsPodcastOpen(true)}
-                  disabled={!currentSelectedTopic?.lesson}
-                  className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-xl border bg-fuchsia-500/10 hover:bg-fuchsia-500/20 disabled:opacity-40 text-fuchsia-600 dark:text-fuchsia-300 border-fuchsia-500/30 transition"
-                  title="Genera un Podcast dialogato di ripasso (3-5 min)"
-                >
-                  <Headphones size={14} />
-                  <span className="hidden lg:inline">Podcast</span>
-                </button>
-                {/* AUDIO-LEZIONE TTS */}
-                <button
-                  onClick={handleToggleSpeakLesson}
-                  className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border transition ${
-                    isSpeakingLesson
-                      ? 'bg-rose-500 text-white border-rose-500 shadow-sm'
-                      : 'bg-teal-500/10 hover:bg-teal-500/20 text-teal-600 dark:text-teal-300 border-teal-500/30'
-                  }`}
-                  title="Ascolta la lezione con sintesi vocale"
-                >
-                  {isSpeakingLesson ? <VolumeX size={14} /> : <Volume2 size={14} />}
-                  <span>{isSpeakingLesson ? 'Stop Audio' : 'Ascolta'}</span>
-                </button>
-                <button
-                  onClick={() => {
-                    const speeds = [0.85, 1, 1.25, 1.5];
-                    const next = speeds[(speeds.indexOf(speechRate) + 1) % speeds.length];
-                    setSpeechRate(next);
-                  }}
-                  className="px-2 py-1.5 rounded-xl text-[11px] font-bold font-mono bg-slate-100 dark:bg-geminiDark border border-slate-200 dark:border-geminiBorder hover:border-indigo-400 transition"
-                  title="Cambia velocità voce"
-                >
-                  {speechRate}x
-                </button>
-                {/* MODALITÀ LETTURA FACILITATA (DSA) */}
-                <button
-                  onClick={() => setReadingComfortMode((v) => !v)}
-                  className={`flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-xl border transition ${
-                    readingComfortMode
-                      ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-500/40'
-                      : 'bg-slate-100 dark:bg-geminiDark border-slate-200 dark:border-geminiBorder text-slate-500 dark:text-slate-400'
-                  }`}
-                  title="Modalità alta leggibilità (spaziatura DSA)"
-                >
-                  <Eye size={14} />
-                  <span className="hidden md:inline">Lettura Facile</span>
-                </button>
+
+                {/* MENU ALTRO (ESPORTA, CONDIVIDI, DSA, FORMATTA, RIGENERA) */}
+                <div className="relative z-40">
+                  <button
+                    type="button"
+                    onClick={() => setLessonMenuOpen((prev) => (prev === 'more' ? null : 'more'))}
+                    className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border transition ${
+                      lessonMenuOpen === 'more'
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                        : theme === 'light'
+                          ? 'bg-white hover:bg-rose-50 text-slate-800 border-rose-200'
+                          : 'bg-geminiDark hover:bg-geminiHover text-gray-200 border-geminiBorder'
+                    }`}
+                    title="Esporta, condividi, lettura facilitata e strumenti testo"
+                  >
+                    <MoreHorizontal size={15} />
+                    <span className="hidden sm:inline">Altro</span>
+                  </button>
+
+                  {lessonMenuOpen === 'more' && (
+                    <div className={`absolute right-0 top-10 w-64 rounded-2xl border shadow-2xl p-2 space-y-1 z-50 animate-popup ${
+                      theme === 'light'
+                        ? 'bg-white border-rose-200 text-slate-800'
+                        : 'bg-geminiDarkSecondary border-geminiBorder text-gray-100'
+                    }`}>
+                      <div className="px-2.5 pt-1 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                        Esporta &amp; Condividi
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => { setLessonMenuOpen(null); handleDownloadLessonPDF(); }}
+                        disabled={!currentSelectedTopic?.lesson || isExportingPDF}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold hover:bg-indigo-500/10 disabled:opacity-40 transition"
+                      >
+                        {isExportingPDF ? <RefreshCw size={14} className="animate-spin text-indigo-500" /> : <Download size={14} className="text-indigo-500" />}
+                        <span>Esporta PDF Lezione</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setLessonMenuOpen(null); handleDownloadLessonWord(); }}
+                        disabled={!currentSelectedTopic?.lesson}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold hover:bg-indigo-500/10 disabled:opacity-40 transition"
+                      >
+                        <FileText size={14} className="text-blue-500" />
+                        <span>Esporta Word (.doc)</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setLessonMenuOpen(null); handleShareCurrentLesson(); }}
+                        disabled={!currentSelectedTopic?.lesson}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold hover:bg-indigo-500/10 disabled:opacity-40 transition"
+                      >
+                        <Share2 size={14} className="text-emerald-500" />
+                        <span>Condividi Link Pubblico</span>
+                      </button>
+
+                      <div className="border-t border-geminiBorder/40 my-1 pt-1">
+                        <div className="px-2.5 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                          Lettura &amp; Editor
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setReadingComfortMode((v) => !v)}
+                          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold hover:bg-indigo-500/10 transition"
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Eye size={14} className="text-amber-500" />
+                            <span>Lettura Facile (DSA)</span>
+                          </span>
+                          <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                            readingComfortMode ? 'bg-amber-500 text-white' : 'bg-slate-200 dark:bg-geminiDark text-slate-500'
+                          }`}>
+                            {readingComfortMode ? 'ON' : 'OFF'}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowEditorToolbar((v) => !v);
+                            setLessonMenuOpen(null);
+                          }}
+                          disabled={!currentSelectedTopic?.lesson}
+                          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold hover:bg-indigo-500/10 disabled:opacity-40 transition"
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Pencil size={14} className="text-indigo-500" />
+                            <span>Formatta testo</span>
+                          </span>
+                          <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                            showEditorToolbar ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-geminiDark text-slate-500'
+                          }`}>
+                            {showEditorToolbar ? 'ON' : 'OFF'}
+                          </span>
+                        </button>
+                      </div>
+
+                      {currentSelectedTopic?.lesson && (
+                        <div className="border-t border-geminiBorder/40 mt-1 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setLessonMenuOpen(null);
+                              handleGenerateLesson(currentDayData.dayNumber, currentSelectedTopic);
+                            }}
+                            disabled={isGeneratingLesson}
+                            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 disabled:opacity-40 transition"
+                          >
+                            <RefreshCw size={14} className={isGeneratingLesson ? 'animate-spin' : ''} />
+                            <span>Rigenera lezione AI</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -5848,76 +6222,49 @@ function MainAppContent() {
                       ))}
                     </div>
 
-                    <div className="hidden lg:flex items-center gap-2 text-xs text-slate-400">
-                      <button
-                        onClick={() => setShowEditorToolbar(v => !v)}
-                        className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition ${
-                          showEditorToolbar
-                            ? 'bg-indigo-600/20 text-indigo-300 border-indigo-500/40'
-                            : 'border-geminiBorder/60 hover:text-white'
-                        }`}
-                      >
-                        {showEditorToolbar ? 'Nascondi strumenti' : '✏️ Formatta testo'}
-                      </button>
-                      {currentSelectedTopic?.lesson && (
-                        <button
-                          onClick={() => handleToggleTopicComplete(currentDayData.dayNumber, currentSelectedTopic.id)}
-                          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
-                            currentSelectedTopic.completed
-                              ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                              : 'border-geminiBorder/60 hover:text-white'
-                          }`}
-                        >
-                          {currentSelectedTopic.completed ? <CheckCircle2 size={13} /> : <CheckSquare size={13} />}
-                          <span>{currentSelectedTopic.completed ? 'Studiato' : 'Segna studiato'}</span>
-                        </button>
+                    <div className="hidden lg:flex items-center gap-2 text-xs min-w-0">
+                      <span className="font-bold text-slate-800 dark:text-gray-100 truncate">
+                        {currentSelectedTopic?.title || currentDayData?.dayTitle}
+                      </span>
+                      {readingComfortMode && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 shrink-0">
+                          DSA ON
+                        </span>
                       )}
                     </div>
 
                     {currentSelectedTopic && (
-                      <div className="flex items-center gap-1.5 ml-auto shrink-0 flex-wrap">
-                        {currentSelectedTopic.lesson && (
-                          <>
-                            <button
-                              onClick={handleShareCurrentLesson}
-                              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-geminiBorder/70 hover:bg-geminiHover transition"
-                              title="Crea un link pubblico in sola lettura da condividere"
-                            >
-                              <Share2 size={12} className="text-indigo-400" />
-                              <span className="hidden sm:inline">Condividi</span>
-                            </button>
-                            <button
-                              onClick={handleDownloadLessonWord}
-                              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-geminiBorder/70 hover:bg-geminiHover transition"
-                              title="Esporta questa lezione in formato Word (.doc)"
-                            >
-                              <FileText size={12} className="text-blue-400" />
-                              <span className="hidden sm:inline">Word</span>
-                            </button>
-                            <button
-                              onClick={handleDownloadLessonPDF}
-                              disabled={isExportingPDF}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-geminiBorder/70 hover:bg-geminiHover transition"
-                              title="Scarica il documento PDF formattato di questa lezione"
-                            >
-                              {isExportingPDF ? <RefreshCw size={12} className="animate-spin" /> : <Download size={12} />}
-                              <span>PDF</span>
-                            </button>
-                          </>
+                      <div className="flex items-center gap-2 ml-auto shrink-0 flex-wrap">
+                        {currentSelectedTopic.lesson ? (
+                          <button
+                            type="button"
+                            onClick={() => handleToggleTopicComplete(currentDayData.dayNumber, currentSelectedTopic.id)}
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                              currentSelectedTopic.completed
+                                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/35'
+                                : theme === 'light'
+                                  ? 'bg-white hover:bg-emerald-50 text-slate-700 border-slate-200 hover:border-emerald-300'
+                                  : 'bg-geminiDarkSecondary hover:bg-emerald-500/10 text-gray-200 border-geminiBorder hover:border-emerald-500/40'
+                            }`}
+                          >
+                            {currentSelectedTopic.completed ? <CheckCircle2 size={14} /> : <CheckSquare size={14} />}
+                            <span>{currentSelectedTopic.completed ? 'Studiato ✓' : 'Segna studiato'}</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleGenerateLesson(currentDayData.dayNumber, currentSelectedTopic)}
+                            disabled={isGeneratingLesson}
+                            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-sm ${
+                              isGeneratingLesson 
+                                ? 'bg-slate-200 dark:bg-geminiHover text-slate-500 dark:text-gray-400 cursor-not-allowed' 
+                                : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-600/25'
+                            }`}
+                          >
+                            {isGeneratingLesson ? <RefreshCw size={12} className="animate-spin" /> : <Sparkles size={12} />}
+                            <span>Genera lezione</span>
+                          </button>
                         )}
-
-                        <button
-                          onClick={() => handleGenerateLesson(currentDayData.dayNumber, currentSelectedTopic)}
-                          disabled={isGeneratingLesson}
-                          className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-sm ${
-                            isGeneratingLesson 
-                              ? 'bg-slate-200 dark:bg-geminiHover text-slate-500 dark:text-gray-400 cursor-not-allowed' 
-                              : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-600/25'
-                          }`}
-                        >
-                          {isGeneratingLesson ? <RefreshCw size={12} className="animate-spin" /> : <Sparkles size={12} />}
-                          <span>{currentSelectedTopic.lesson ? 'Rigenera' : 'Genera lezione'}</span>
-                        </button>
                       </div>
                     )}
                   </div>
@@ -6120,12 +6467,42 @@ function MainAppContent() {
 
                     </div>
                   ) : (
-                    <div className="h-full flex flex-col items-center justify-center text-center py-16 space-y-3">
-                      <BookOpen size={32} className="mx-auto text-gray-500" />
-                      <div className="text-sm font-semibold text-gray-300">Nessuna lezione presente per questo argomento</div>
-                      <p className="text-xs text-gray-500 max-w-sm">
-                        Clicca su <strong>"Genera lezione"</strong> in alto per creare la sintesi didattica completa con formule e tabelle.
-                      </p>
+                    <div className="h-full flex flex-col items-center justify-center text-center py-12 px-4 space-y-5 max-w-md mx-auto">
+                      <div className="w-16 h-16 rounded-3xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-500 shadow-lg shadow-indigo-500/10">
+                        <Sparkles size={28} />
+                      </div>
+                      <div className="space-y-1.5">
+                        <div className="text-base font-extrabold text-slate-900 dark:text-gray-100">
+                          {currentSelectedTopic?.title || 'Pronto a iniziare questa lezione?'}
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed">
+                          MinervaAI preparerà un compendio completo dai tuoi materiali con spiegazioni chiare, tabelle e domande interattive.
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold">
+                        <span className="px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
+                          📖 Compendio + Immagini
+                        </span>
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20">
+                          ✅ Vero/Falso integrati
+                        </span>
+                        <span className="px-2.5 py-1 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-300 border border-purple-500/20">
+                          🧠 Mappa &amp; Flashcard
+                        </span>
+                      </div>
+
+                      {currentSelectedTopic && (
+                        <button
+                          type="button"
+                          onClick={() => handleGenerateLesson(currentDayData.dayNumber, currentSelectedTopic)}
+                          disabled={isGeneratingLesson}
+                          className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/30 transition transform active:scale-95"
+                        >
+                          <Sparkles size={16} />
+                          <span>Genera questa lezione ora</span>
+                        </button>
+                      )}
                     </div>
                   )}
 
