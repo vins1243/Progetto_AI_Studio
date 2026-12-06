@@ -135,6 +135,7 @@ html.light .border-geminiBorder {
 }
 html.light .hover\:bg-geminiHover:hover {
   background-color: #fce7f3 !important;
+  color: #2a0a18 !important;
 }
 html.light .bg-geminiHover\/50,
 html.light .bg-geminiHover\/40 {
@@ -148,10 +149,85 @@ html.light .text-gray-300 {
   color: #4c1d32 !important;
 }
 html.light .text-gray-400 {
-  color: #7c4d61 !important;
+  color: #5c3045 !important;
 }
 html.light .text-gray-500 {
-  color: #9d6b80 !important;
+  color: #6b3b52 !important;
+}
+html.light .text-gray-600 {
+  color: #52293c !important;
+}
+html.light .text-slate-400 {
+  color: #5c3045 !important;
+}
+
+/* FIX CRITICO HOVER IN LIGHT MODE: impedisce al testo/icone di diventare bianco invisibile al passaggio del cursore */
+html.light .hover\:text-white:hover:not([class*="bg-indigo-600"]):not([class*="bg-blue-600"]):not([class*="bg-emerald-600"]):not([class*="bg-rose-600"]):not([class*="bg-red-600"]):not([class*="bg-gradient-to-"]):not([class*="hover:bg-indigo-"]):not([class*="hover:bg-blue-"]):not([class*="hover:bg-emerald-"]):not([class*="hover:bg-rose-"]):not([class*="hover:bg-red-"]):not([class*="bg-[#1c1018]"]) {
+  color: #2a0a18 !important;
+}
+html.light .hover\:text-gray-100:hover,
+html.light .hover\:text-gray-200:hover,
+html.light .hover\:text-gray-300:hover,
+html.light .hover\:text-gray-400:hover {
+  color: #2a0a18 !important;
+}
+html.light .bg-geminiHover.text-white {
+  color: #4c0519 !important;
+}
+
+/* GARANZIA CONTRASTO WCAG AA (4.5:1+) PER ACCENTI PASTELLO IN LIGHT MODE */
+html.light .text-indigo-300,
+html.light .text-indigo-400 {
+  color: #be123c !important;
+}
+html.light .text-blue-200,
+html.light .text-blue-300,
+html.light .text-blue-400 {
+  color: #a21caf !important;
+}
+html.light .text-emerald-300,
+html.light .text-emerald-400 {
+  color: #047857 !important;
+}
+html.light .text-amber-300,
+html.light .text-amber-400,
+html.light .text-amber-500 {
+  color: #b45309 !important;
+}
+html.light .text-rose-300,
+html.light .text-rose-400,
+html.light .text-red-200,
+html.light .text-red-300,
+html.light .text-red-400 {
+  color: #be123c !important;
+}
+html.light .text-teal-300,
+html.light .text-teal-400 {
+  color: #0f766e !important;
+}
+/* Preserva testi chiari dentro banner/pulsanti volutamente scuri anche in Light Mode */
+html.light [class*="bg-red-950"],
+html.light [class*="bg-red-950"] .text-red-200 {
+  color: #fecaca !important;
+}
+html.light [class*="bg-blue-950"],
+html.light [class*="bg-blue-950"] .text-blue-200,
+html.light [class*="bg-blue-950"] .text-blue-400 {
+  color: #f5d0fe !important;
+}
+html.light [class*="bg-[#1c1018]"] .text-indigo-300 {
+  color: #fda4af !important;
+}
+
+/* GARANZIA CONTRASTO WCAG AA IN DARK MODE PER TESTI SECONDARI E PLACEHOLDER */
+html.dark .text-gray-500 {
+  color: #a88a9b !important;
+}
+html.dark .text-gray-600 {
+  color: #967788 !important;
+}
+html.dark .placeholder-gray-500::placeholder {
+  color: #9b7c8d !important;
 }
 html.light .bg-geminiDark\/50,
 html.light .bg-geminiDark\/60,
@@ -406,15 +482,15 @@ html.light .wysiwyg-editor tr:nth-child(even) {
   background-color: rgba(15, 23, 42, 0.02);
 }
 html.light .wysiwyg-editor blockquote {
-  border-left: 4px solid #2563eb;
+  border-left: 4px solid #be123c;
   padding-left: 1rem;
   margin: 0.9rem 0;
   font-style: italic;
-  color: #475569;
-  background-color: rgba(241, 245, 249, 0.8);
+  color: #4c0519;
+  background-color: #fff1f2;
   border-radius: 0 0.5rem 0.5rem 0;
-  padding-top: 0.4rem;
-  padding-bottom: 0.4rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
 }
 
 /* Stili compatti per i messaggi formattati nella Chat AI */

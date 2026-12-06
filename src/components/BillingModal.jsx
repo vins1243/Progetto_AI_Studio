@@ -113,7 +113,7 @@ export default function BillingModal({
         </div>
 
         {reasonMessage && (
-          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-500 dark:text-amber-300 text-xs font-semibold">
+          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-semibold">
             {reasonMessage}
           </div>
         )}
@@ -190,23 +190,23 @@ export default function BillingModal({
 
         {IS_BETA_MODE && (
           <div className="p-3.5 rounded-2xl bg-indigo-500/15 border border-indigo-500/35 text-xs space-y-1">
-            <div className="font-extrabold text-indigo-400 flex items-center gap-1.5">
+            <div className="font-extrabold text-indigo-700 dark:text-indigo-400 flex items-center gap-1.5">
               <Sparkles size={14} /> Beta Pubblica Gratuita Attiva
             </div>
-            <p className="text-gray-300 leading-relaxed">
+            <p className="text-slate-700 dark:text-gray-300 leading-relaxed">
               MinervaAI è attualmente in <strong>accesso Beta</strong>. Prenota il piano che preferisci qui sotto: al lancio ufficiale riceverai il <strong>30% di sconto</strong> riservato ai primi beta tester!
             </p>
           </div>
         )}
 
         {error && (
-          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-medium">
+          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-400 text-xs font-medium">
             {error}
           </div>
         )}
 
         {waitlistJoined ? (
-          <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold text-center space-y-1">
+          <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-300 text-xs font-bold text-center space-y-1">
             <div>Sei in lista prioritaria per il Piano {PAID_PLANS.find((p) => p.id === selectedPlan)?.name}!</div>
             <div className="font-normal opacity-90">Ti avviseremo via email appena apriremo i piani ufficiali con il tuo 30% di sconto lancio.</div>
           </div>

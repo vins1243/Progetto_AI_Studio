@@ -5911,7 +5911,7 @@ function MainAppContent() {
                           disabled={isGeneratingLesson}
                           className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-sm ${
                             isGeneratingLesson 
-                              ? 'bg-gray-700 text-gray-400 cursor-not-allowed' 
+                              ? 'bg-slate-200 dark:bg-geminiHover text-slate-500 dark:text-gray-400 cursor-not-allowed' 
                               : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-600/25'
                           }`}
                         >
