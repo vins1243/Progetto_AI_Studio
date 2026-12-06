@@ -2,11 +2,11 @@
 // Prima di attivare i pagamenti Stripe in modalità Live, compila i campi segnaposto qui sotto con i tuoi dati reali.
 
 export const LEGAL_INFO = {
-  brandName: 'MinervaAI',
+  brandName: 'Mnemora',
   ownerName: '[INSERISCI NOME E COGNOME O RAGIONE SOCIALE]',
   vatNumber: '[INSERISCI PARTITA IVA]',
   legalAddress: '[INSERISCI INDIRIZZO SEDE LEGALE, CAP, CITTÀ, ITALIA]',
-  supportEmail: 'supporto@minerva-ai.it',
+  supportEmail: 'supporto@mnemora.it',
   pecEmail: '[INSERISCI INDIRIZZO PEC]',
   lastUpdated: '27/11/2026',
 };

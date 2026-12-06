@@ -132,7 +132,7 @@ export default function LectureRecorderModal({
         const sizeMb = (ch.sizeBytes / (1024 * 1024)).toFixed(2);
         setChunkProgress({ current: i + 1, total: chunks.length });
         setStatusMessage(
-          `Whisper: trascrizione blocco ${i + 1} di ${chunks.length} (${sizeMb} MB)...`
+          `Trascrizione audio: blocco ${i + 1} di ${chunks.length} (${sizeMb} MB)...`
         );
 
         const base64 = await blobToDataUrl(ch.blob);
@@ -156,7 +156,7 @@ export default function LectureRecorderModal({
 
       const fullTranscript = transcriptParts.join('\n\n').trim();
       if (!fullTranscript) {
-        throw new Error('Whisper non ha rilevato parlato comprensibile in questo audio.');
+        throw new Error('Non è stato rilevato parlato comprensibile in questo audio.');
       }
 
       // -------------------------------------------------------------
@@ -285,9 +285,9 @@ export default function LectureRecorderModal({
               <FileAudio size={20} />
             </div>
             <div>
-              <h3 className="font-extrabold text-sm sm:text-base">Sbobina AI (Whisper + Indice Interno)</h3>
+              <h3 className="font-extrabold text-sm sm:text-base">Sbobina Lezione in Aula</h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Divide in blocchi da 3 MB, trascrive con Whisper, crea l&apos;indice e scrive il file di studio
+                Divide l&apos;audio in blocchi leggeri, trascrive, crea l&apos;indice e scrive il file di studio
               </p>
             </div>
           </div>
@@ -364,7 +364,7 @@ export default function LectureRecorderModal({
               <div className="min-w-0">
                 <div className="text-xs font-bold truncate">Audio pronto: {audioFileName}</div>
                 <div className="text-[11px] opacity-75">
-                  Dimensione: {fileSizeMb} MB · Verrà diviso automaticamente in blocchi da ≤ 3 MB per Whisper
+                  Dimensione: {fileSizeMb} MB · Verrà diviso automaticamente in blocchi da ≤ 3 MB per la trascrizione
                 </div>
               </div>
               <button
@@ -373,7 +373,7 @@ export default function LectureRecorderModal({
                 className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition shrink-0"
               >
                 <Sparkles size={14} />
-                <span>Avvia Sbobina Whisper</span>
+                <span>Avvia Sbobinatura</span>
               </button>
             </div>
           )}
@@ -403,8 +403,8 @@ export default function LectureRecorderModal({
                     id: 2,
                     label:
                       chunkProgress.total > 0
-                        ? `2. Whisper (${chunkProgress.current}/${chunkProgress.total})`
-                        : '2. Whisper Audio',
+                        ? `2. Trascrizione (${chunkProgress.current}/${chunkProgress.total})`
+                        : '2. Trascrizione',
                   },
                   { id: 3, label: '3. Indice Interno' },
                   { id: 4, label: '4. File di Studio' },
@@ -448,7 +448,7 @@ export default function LectureRecorderModal({
                 <div className="flex items-center gap-2 text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
                   <CheckCircle2 size={16} />
                   <span>
-                    File di studio pronto! ({result.chunksCount} {result.chunksCount === 1 ? 'blocco' : 'blocchi'} Whisper)
+                    File di studio pronto! ({result.chunksCount} {result.chunksCount === 1 ? 'blocco elaborato' : 'blocchi elaborati'})
                   </span>
                 </div>
                 <button
@@ -499,7 +499,7 @@ export default function LectureRecorderModal({
                   }`}
                 >
                   <Layers size={13} />
-                  <span>Trascrizione Whisper</span>
+                  <span>Trascrizione Grezza</span>
                 </button>
               </div>
 

@@ -11,7 +11,7 @@ const PAID_PLANS = [
     name: 'Plus',
     price: '9,99 €',
     badge: 'Superiori / 1–2 esami',
-    features: ['5 progetti attivi', '25 lezioni/mese', '25 mappe & 25 quiz', '150 chat AI/mese'],
+    features: ['5 progetti attivi', '25 lezioni/mese', '25 mappe & 25 quiz', '150 messaggi tutor/mese'],
   },
   {
     id: 'pro',
@@ -19,14 +19,14 @@ const PAID_PLANS = [
     price: '17,99 €',
     badge: 'Più scelto',
     highlight: true,
-    features: ['25 progetti attivi', '90 lezioni (Gemini Pro)', '80 mappe & 80 quiz', '500 chat AI/mese'],
+    features: ['25 progetti attivi', '90 lezioni avanzate/mese', '80 mappe & 80 quiz', '500 messaggi tutor/mese'],
   },
   {
     id: 'ultra',
     name: 'Ultra',
     price: '29,99 €',
     badge: 'Sessione intensiva',
-    features: ['100 progetti attivi', '250 lezioni (Gemini Pro)', '250 mappe & 250 quiz', '1.500 chat AI/mese'],
+    features: ['100 progetti attivi', '250 lezioni avanzate/mese', '250 mappe & 250 quiz', '1.500 messaggi tutor/mese'],
   },
 ];
 
@@ -86,7 +86,7 @@ export default function BillingModal({
   };
 
   const bars = [
-    { label: 'Lezioni / Compendi AI', used: usage.lessons, max: limits.lessons },
+    { label: 'Lezioni / Compendi', used: usage.lessons, max: limits.lessons },
     { label: 'Mappe Concettuali', used: usage.maps, max: limits.maps },
     { label: 'Quiz e Valutazioni', used: usage.quizzes, max: limits.quizzes },
     { label: 'Messaggi Tutor Chat', used: usage.chat, max: limits.chat },
@@ -101,7 +101,7 @@ export default function BillingModal({
               <Crown size={12} /> Piano attuale: {currentTier.toUpperCase()}
             </span>
             <h3 className="text-xl font-extrabold mt-2">
-              {isPro ? 'Gestione Abbonamento e Utilizzo' : 'Scegli il tuo piano MinervaAI'}
+              {isPro ? 'Gestione Abbonamento e Utilizzo' : 'Scegli il tuo piano Mnemora'}
             </h3>
           </div>
           <button
@@ -194,7 +194,7 @@ export default function BillingModal({
               <Sparkles size={14} /> Beta Pubblica Gratuita Attiva
             </div>
             <p className="text-slate-700 dark:text-gray-300 leading-relaxed">
-              MinervaAI è attualmente in <strong>accesso Beta</strong>. Prenota il piano che preferisci qui sotto: al lancio ufficiale riceverai il <strong>30% di sconto</strong> riservato ai primi beta tester!
+              Mnemora è attualmente in <strong>accesso Beta</strong>. Prenota il piano che preferisci qui sotto: al lancio ufficiale riceverai il <strong>30% di sconto</strong> riservato ai primi beta tester!
             </p>
           </div>
         )}

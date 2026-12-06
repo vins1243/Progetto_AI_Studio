@@ -210,7 +210,7 @@ export default function OralExamModal({
               <GraduationCap size={20} />
             </div>
             <div className="min-w-0">
-              <h3 className="font-extrabold text-sm sm:text-base truncate">Simulatore Esame Orale (Professore AI)</h3>
+              <h3 className="font-extrabold text-sm sm:text-base truncate">Simulatore Esame Orale</h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{topicTitle || examDescription}</p>
             </div>
           </div>
@@ -295,7 +295,7 @@ export default function OralExamModal({
               {turns.map((t, i) => (
                 <div key={i} className={`flex flex-col ${t.role === 'student' ? 'items-end' : 'items-start'}`}>
                   <span className="text-[10px] font-bold uppercase tracking-wider opacity-60 mb-1 px-1">
-                    {t.role === 'professor' ? 'Professore AI' : 'La tua risposta'}
+                    {t.role === 'professor' ? 'Professore' : 'La tua risposta'}
                   </span>
                   <div
                     className={`max-w-[88%] p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed ${

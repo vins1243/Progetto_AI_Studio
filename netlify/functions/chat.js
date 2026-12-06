@@ -1256,7 +1256,7 @@ ${imagesRuleBlock}
 
       // FASE 1: ADMIN AI PLANNER (~2-3 secondi)
       if (action === 'lesson_plan') {
-        const adminSystemPrompt = `Sei l'ADMIN DIDATTICO di MinervaAI. Pianifica la scaletta esatta della lezione "${topicTitle}" (materia: "${examDescription || 'Studio'}") affinche i 3 sotto-agenti la sviluppino in modo chirurgico, completo e SENZA ripetere argomenti delle altre lezioni del corso.
+        const adminSystemPrompt = `Sei l'ADMIN DIDATTICO di Mnemora. Pianifica la scaletta esatta della lezione "${topicTitle}" (materia: "${examDescription || 'Studio'}") affinche i 3 sotto-agenti la sviluppino in modo chirurgico, completo e SENZA ripetere argomenti delle altre lezioni del corso.
 
 Restituisci ESCLUSIVAMENTE un JSON valido:
 {
@@ -1346,7 +1346,7 @@ ${
         };
         const agent = profiles[idx] || profiles[1];
 
-        const subSys = `Sei il Sotto-Agente #${idx} (${agent.name}) del team MinervaAI.
+        const subSys = `Sei il Sotto-Agente #${idx} (${agent.name}) del team Mnemora.
 LA TUA SPECIALIZZAZIONE: ${agent.focus}
 
 ${coreDidacticRules}`;
@@ -1387,7 +1387,7 @@ Redigi la TUA versione completa della lezione (ricca di dettagli, zero riassunti
 
       const macroSystemPrompt =
         validDrafts.length > 0
-          ? `Sei il MACRO-AGENTE REDATTORE CAPO di MinervaAI (professore universitario ordinario).
+          ? `Sei il MACRO-AGENTE REDATTORE CAPO di Mnemora (professore universitario ordinario).
 Hai ricevuto ${validDrafts.length} versioni complete e indipendenti della lezione "${topicTitle}" prodotte in parallelo da 3 sotto-agenti specializzati.
 
 IL TUO COMPITO SUPREMO:
@@ -1476,7 +1476,7 @@ Scrivi la lezione definitiva completa al massimo livello universitario.`;
     const userPrompt = prompt || '';
     const chatSourcesText = extractRelevantChunks(textFiles, userPrompt, 30000);
 
-    const standardSystemInstruction = `Sei MinervaAI, un tutor intelligente per studenti delle scuole superiori e dell'università.
+    const standardSystemInstruction = `Sei Mnemora, un tutor didattico per studenti delle scuole superiori e dell'università.
 Rispondi in modo chiaro, logico e pedagogico in formato Markdown con termini chiave in grassetto, tabelle quando utili ed equazioni LaTeX in $ o $$. Se l'utente allega file o immagini, analizzali con precisione.`;
 
     let finalPromptText = userPrompt || 'Analizza questi materiali di studio.';

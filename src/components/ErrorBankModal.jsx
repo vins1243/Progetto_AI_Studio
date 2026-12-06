@@ -53,7 +53,7 @@ export default function ErrorBankModal({
               <CheckCircle2 size={36} className="mx-auto text-emerald-500" />
               <div className="font-extrabold text-sm">Nessun errore in sospeso!</div>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Ogni volta che sbagli una domanda nei Vero/Falso o nei Quiz, MinervaAI la salva automaticamente qui per fartela recuperare.
+                Ogni volta che sbagli una domanda nei Vero/Falso o nei Quiz, Mnemora la salva automaticamente qui per fartela recuperare.
               </p>
             </div>
           ) : (

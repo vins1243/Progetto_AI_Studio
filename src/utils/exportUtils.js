@@ -10,7 +10,7 @@ function escapeHtml(s = '') {
     .replace(/>/g, '&gt;');
 }
 
-export function exportAnkiDeck(cards = [], deckTitle = 'MinervaAI_Flashcards') {
+export function exportAnkiDeck(cards = [], deckTitle = 'Mnemora_Flashcards') {
   if (!Array.isArray(cards) || cards.length === 0) {
     alert('Nessuna flashcard disponibile da esportare.');
     return;
@@ -23,7 +23,7 @@ export function exportAnkiDeck(cards = [], deckTitle = 'MinervaAI_Flashcards') {
 
   const header = '#separator:tab\n#html:true\n#tags column:3\n';
   const rows = cards.map((c) => {
-    const tag = String(c.tag || c.topicTitle || 'MinervaAI')
+    const tag = String(c.tag || c.topicTitle || 'Mnemora')
       .replace(/\s+/g, '_')
       .replace(/[^a-zA-Z0-9_àèéìòùÀÈÉÌÒÙ-]/g, '');
     return `${cleanField(c.front)}\t${cleanField(c.back)}\t${tag}`;
@@ -59,7 +59,7 @@ export function exportLessonToWord({ topicTitle = 'Lezione', examName = 'Studio'
   const wordHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="it">
 <head>
   <meta charset="utf-8" />
-  <title>${escapeHtml(topicTitle)} — MinervaAI</title>
+  <title>${escapeHtml(topicTitle)} — Mnemora</title>
   <style>
     body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.6; color: #1e293b; }
     h1 { font-size: 18pt; color: #881337; border-bottom: 2px solid #be123c; padding-bottom: 6px; }
@@ -73,7 +73,7 @@ export function exportLessonToWord({ topicTitle = 'Lezione', examName = 'Studio'
   </style>
 </head>
 <body>
-  <p style="font-size:9pt;color:#be123c;font-weight:bold;text-transform:uppercase;">MinervaAI • Compendio Didattico</p>
+  <p style="font-size:9pt;color:#be123c;font-weight:bold;text-transform:uppercase;">Mnemora • Compendio Didattico</p>
   <h1>${escapeHtml(topicTitle)}</h1>
   <p style="font-size:10pt;color:#475569;"><strong>Materia:</strong> ${escapeHtml(examName)} • Esportato il ${new Date().toLocaleDateString('it-IT')}</p>
   ${bodyHtml}
@@ -85,7 +85,7 @@ export function exportLessonToWord({ topicTitle = 'Lezione', examName = 'Studio'
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `${String(topicTitle).replace(/[^a-z0-9]/gi, '_')}_MinervaAI.doc`;
+  link.download = `${String(topicTitle).replace(/[^a-z0-9]/gi, '_')}_Mnemora.doc`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -152,7 +152,7 @@ export function exportFullCoursePDF({ activeProject, renderMarkdownAndLatexToHtm
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <title>${escapeHtml(activeProject.description || 'Corso')} — Dispensa Completa MinervaAI</title>
+  <title>${escapeHtml(activeProject.description || 'Corso')} — Dispensa Completa Mnemora</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <style>
@@ -195,7 +195,7 @@ export function exportFullCoursePDF({ activeProject, renderMarkdownAndLatexToHtm
 </head>
 <body>
   <section class="cover">
-    <div class="cover-brand">MinervaAI • Dispensa Completa del Corso</div>
+    <div class="cover-brand">Mnemora • Dispensa Completa del Corso</div>
     <h1 class="cover-title">${escapeHtml(activeProject.description || 'Corso di Studio')}</h1>
     <div class="cover-meta">
       <strong>${lessons.length} lezioni complete</strong>

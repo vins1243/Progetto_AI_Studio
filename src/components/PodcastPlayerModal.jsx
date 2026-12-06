@@ -118,7 +118,7 @@ export default function PodcastPlayerModal({
               <Headphones size={20} />
             </div>
             <div className="min-w-0">
-              <h3 className="font-extrabold text-sm sm:text-base truncate">Podcast di Ripasso AI (3–5 min)</h3>
+              <h3 className="font-extrabold text-sm sm:text-base truncate">Podcast di Ripasso (3–5 min)</h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{topicTitle || examDescription}</p>
             </div>
           </div>
@@ -140,7 +140,7 @@ export default function PodcastPlayerModal({
               <div className="space-y-1">
                 <h4 className="font-extrabold text-base">Trasforma questa lezione in un Podcast dialogato</h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                  Due voci AI (Marco ed Elena) riassumono e commentano i concetti chiave, i numeri e i trabocchetti d&apos;esame. Perfetto da ascoltare in autobus o prima di dormire.
+                  Due voci (Marco ed Elena) riassumono e commentano i concetti chiave, i numeri e i trabocchetti d&apos;esame. Perfetto da ascoltare in autobus o prima di dormire.
                 </p>
               </div>
               <button

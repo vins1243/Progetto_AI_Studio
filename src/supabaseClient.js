@@ -413,7 +413,7 @@ export async function createSharedItem(userId, { itemType, title, subtitle = '',
     id: shareId,
     user_id: userId,
     item_type: itemType,
-    title: String(title || 'Contenuto MinervaAI').slice(0, 180),
+    title: String(title || 'Contenuto Mnemora').slice(0, 180),
     subtitle: String(subtitle || '').slice(0, 180),
     payload,
   });

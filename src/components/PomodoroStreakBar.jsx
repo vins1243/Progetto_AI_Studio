@@ -101,7 +101,7 @@ export default function PomodoroStreakBar() {
       {/* STREAK GIORNALIERA */}
       <div
         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-[11px] font-extrabold"
-        title="Giorni consecutivi di studio su MinervaAI"
+        title="Giorni consecutivi di studio su Mnemora"
       >
         <Flame size={13} className="text-amber-500" />
         <span>{streak}g</span>

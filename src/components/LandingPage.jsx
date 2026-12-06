@@ -21,16 +21,16 @@ import logoImg from '../logo.png';
 
 const FAQ_ITEMS = [
   {
-    q: 'MinervaAI funziona sia per le scuole superiori che per l’università?',
-    a: 'Sì! L’AI adatta automaticamente livello di approfondimento, linguaggio, tabelle, formule LaTeX e mappe concettuali alla materia e al grado di preparazione scelto (dalle verifiche delle superiori agli esami universitari più complessi).',
+    q: 'Mnemora funziona sia per le scuole superiori che per l’università?',
+    a: 'Sì! Mnemora adatta automaticamente livello di approfondimento, linguaggio, tabelle, formule LaTeX e mappe concettuali alla materia e al grado di preparazione scelto (dalle verifiche delle superiori agli esami universitari più complessi).',
   },
   {
     q: 'Cosa posso fare gratis con il piano Free?',
-    a: 'Puoi creare 1 progetto di studio completo con i tuoi PDF/Word/PowerPoint, generare fino a 3 compendi approfonditi, 2 mappe concettuali interattive, 2 verifiche/quiz e 10 messaggi di chat AI ogni mese, senza inserire carta di credito.',
+    a: 'Puoi creare 1 progetto di studio completo con i tuoi PDF/Word/PowerPoint, generare fino a 3 compendi approfonditi, 2 mappe concettuali interattive, 2 verifiche/quiz e 10 messaggi al tutor ogni mese, senza inserire carta di credito.',
   },
   {
     q: 'In cosa è più completo rispetto ad Algor Education?',
-    a: 'Oltre alle mappe concettuali interattive modificabili con modalità Ripasso Attivo e lettura vocale (TTS), MinervaAI integra un pianificatore d’esame giornaliero, un editor WYSIWYG di compendi con formule LaTeX e immagini estratte dai tuoi PDF, un tutor chat che aggiorna il testo e quiz con voto in trentesimi.',
+    a: 'Oltre alle mappe concettuali interattive modificabili con modalità Ripasso Attivo e lettura vocale (TTS), Mnemora integra un pianificatore d’esame giornaliero, un editor WYSIWYG di compendi con formule LaTeX e immagini estratte dai tuoi PDF, un tutor chat che aggiorna il testo e quiz con voto in trentesimi.',
   },
   {
     q: 'Posso disdire l’abbonamento Pro quando voglio?',
@@ -54,9 +54,9 @@ export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLega
       <header className="sticky top-0 z-40 backdrop-blur-xl border-b border-rose-200/70 dark:border-[#3e2133] bg-white/85 dark:bg-[#120a10]/85">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <img src={logoImg} alt="MinervaAI" className="w-8 h-8 object-contain" />
+            <img src={logoImg} alt="Mnemora" className="w-8 h-8 object-contain" />
             <span className="font-extrabold text-lg tracking-tight">
-              Minerva<span className="bg-gradient-to-r from-indigo-500 to-blue-500 bg-clip-text text-transparent">AI</span>
+              Mnemora
             </span>
           </div>
 
@@ -97,18 +97,18 @@ export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLega
         <div className="relative max-w-5xl mx-auto text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25">
             <Sparkles size={14} />
-            Scuole Superiori & Università · Motore Gemini 2.5 Flash & Pro
+            Scuole Superiori & Università · Metodo di Studio Integrato
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08]">
             Studia più velocemente con{' '}
             <span className="bg-gradient-to-r from-indigo-500 via-rose-500 to-blue-500 bg-clip-text text-transparent">
-              Mappe Interattive, Compendi e Quiz AI
+              Mappe Interattive, Compendi e Quiz
             </span>
           </h1>
 
           <p className="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
-            Carica i tuoi PDF, dispense o slide: MinervaAI crea il tuo piano di studio giornaliero, genera
+            Carica i tuoi PDF, dispense o slide: Mnemora crea il tuo piano di studio giornaliero, genera
             mappe concettuali interattive stile Algor, compendi completi con formule LaTeX, audio-lezioni e verifiche con voto in trentesimi.
           </p>
 
@@ -135,7 +135,7 @@ export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLega
                   <span className="w-3 h-3 rounded-full bg-rose-400" />
                   <span className="w-3 h-3 rounded-full bg-amber-400" />
                   <span className="w-3 h-3 rounded-full bg-emerald-400" />
-                  <span className="ml-2 text-xs font-bold text-slate-500 dark:text-slate-400">MinervaAI Studio · Demo Interattiva</span>
+                  <span className="ml-2 text-xs font-bold text-slate-500 dark:text-slate-400">Mnemora Studio · Demo Interattiva</span>
                 </div>
                 <div className="flex items-center gap-1 p-1 rounded-2xl bg-slate-200/70 dark:bg-[#120a10]">
                   {[
@@ -191,7 +191,7 @@ export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLega
                 {previewTab === 'lesson' && (
                   <div className="w-full max-w-2xl p-5 rounded-2xl bg-white dark:bg-[#1c1018] border border-slate-200 dark:border-[#3e2133] shadow-lg space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-500">Compendio Completo · Gemini Pro</span>
+                      <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-500">Compendio Completo · Strutturato</span>
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-300 text-[11px] font-bold">
                         <Volume2 size={12} /> Ascolta Audio-Lezione
                       </span>
@@ -209,7 +209,7 @@ export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLega
                 {previewTab === 'quiz' && (
                   <div className="w-full max-w-2xl p-5 rounded-2xl bg-white dark:bg-[#1c1018] border border-slate-200 dark:border-[#3e2133] shadow-lg space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-amber-500">Valutazione AI Risposta Aperta</span>
+                      <span className="text-xs font-bold text-amber-500">Valutazione Risposta Aperta</span>
                       <span className="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-500 font-extrabold text-sm">29 / 30</span>
                     </div>
                     <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -257,7 +257,7 @@ export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLega
                 icon: GraduationCap,
                 color: 'text-amber-500 bg-amber-500/10',
                 title: 'Quiz 4 Tipologie & Voto 0–30',
-                desc: 'Scelta multipla, completamento, accoppiamento e domande aperte valutate dall’AI con voto, punti di forza e lacune.',
+                desc: 'Scelta multipla, completamento, accoppiamento e domande aperte valutate automaticamente con voto, punti di forza e lacune.',
               },
               {
                 icon: Mic,
@@ -296,7 +296,7 @@ export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLega
           <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
             <h2 className="text-2xl sm:text-4xl font-extrabold">Scegli il piano perfetto per il tuo studio</h2>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
-              Inizia gratis per provare MinervaAI, poi scegli Plus, Pro o Ultra in base al tuo carico d&apos;esame.
+              Inizia gratis per provare Mnemora, poi scegli Plus, Pro o Ultra in base al tuo carico d&apos;esame.
             </p>
           </div>
 
@@ -311,9 +311,9 @@ export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLega
                 highlight: false,
                 features: [
                   '1 progetto di studio',
-                  '2 lezioni AI complete',
+                  '2 lezioni complete',
                   '2 mappe concettuali',
-                  '1 verifica / quiz AI',
+                  '1 verifica / quiz',
                   '10 messaggi Tutor Chat',
                   'Export PDF vettoriale',
                 ],
@@ -327,7 +327,7 @@ export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLega
                 highlight: false,
                 features: [
                   '5 progetti di studio',
-                  '25 lezioni AI al mese',
+                  '25 lezioni al mese',
                   '25 mappe concettuali/mese',
                   '25 quiz con voto 0–30',
                   '150 messaggi Tutor Chat',
@@ -343,9 +343,9 @@ export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLega
                 highlight: true,
                 features: [
                   '25 progetti simultanei',
-                  '90 lezioni (Gemini 2.5 Pro)',
+                  '90 lezioni avanzate',
                   '80 mappe concettuali/mese',
-                  '80 quiz & valutazioni AI',
+                  '80 quiz & valutazioni',
                   '500 messaggi Tutor Chat',
                   'Immagini PDF ritagliate & cloud',
                 ],
@@ -359,9 +359,9 @@ export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLega
                 highlight: false,
                 features: [
                   '100 progetti simultanei',
-                  '250 lezioni (Gemini 2.5 Pro)',
+                  '250 lezioni avanzate',
                   '250 mappe concettuali/mese',
-                  '250 quiz & valutazioni AI',
+                  '250 quiz & valutazioni',
                   '1.500 messaggi Tutor Chat',
                   'Massima priorità & disdetta 1 clic',
                 ],

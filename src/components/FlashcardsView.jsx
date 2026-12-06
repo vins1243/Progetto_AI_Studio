@@ -143,7 +143,7 @@ export default function FlashcardsView({
             className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition"
           >
             {isGenerating ? <RefreshCw size={13} className="animate-spin" /> : <Sparkles size={13} />}
-            <span>{isGenerating ? 'Generazione...' : 'Genera Flashcard AI'}</span>
+            <span>{isGenerating ? 'Generazione...' : 'Genera Flashcard'}</span>
           </button>
 
           {errorBank.length > 0 && (

@@ -298,7 +298,7 @@ export function checkQuota(profile, bucket, deviceUsage = null) {
   if (current >= limit) {
     const labels = {
       lessons: 'lezioni generate',
-      chat: 'messaggi AI',
+      chat: 'messaggi al tutor',
       maps: 'mappe concettuali',
       quizzes: 'verifiche/quiz',
     };
@@ -314,7 +314,7 @@ export function checkQuota(profile, bucket, deviceUsage = null) {
         ? `Hai raggiunto il limite mensile del piano ${limits.label} (${limit} ${labels[bucket]}). Passa a un piano superiore o attendi il rinnovo.`
         : isDeviceLimit
           ? `Questo dispositivo ha già esaurito la prova gratuita (${limit} ${labels[bucket]}). Scegli un piano Plus, Pro o Ultra per continuare!`
-          : `Hai raggiunto il limite del piano Free (${limit} ${labels[bucket]}). Passa a Plus, Pro o Ultra per sbloccare MinervaAI!`,
+          : `Hai raggiunto il limite del piano Free (${limit} ${labels[bucket]}). Passa a Plus, Pro o Ultra per sbloccare Mnemora!`,
     };
   }
 

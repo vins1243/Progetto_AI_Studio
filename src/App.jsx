@@ -642,7 +642,7 @@ function AppLogo({ className = "w-8 h-8", imgClassName = "w-full h-full object-c
     <div className={`${className} flex items-center justify-center shrink-0 select-none overflow-hidden`}>
       <img 
         src={logoImg} 
-        alt="MinervaAI Logo" 
+        alt="Mnemora Logo" 
         className={imgClassName} 
       />
     </div>
@@ -704,7 +704,7 @@ function MainAppContent() {
   const [lessonMenuOpen, setLessonMenuOpen] = useState(null); // 'audio' | 'more' | null
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      document.title = "MinervaAI";
+      document.title = "Mnemora";
     }
   }, []);
 
@@ -1045,7 +1045,7 @@ function MainAppContent() {
 
   const handleCancelSubscription = async () => {
     if (!user?.id) return;
-    const confirmCancel = window.confirm("Sei sicuro di voler disdire il tuo abbonamento MinervaAI Premium? Perderai l'accesso a tutte le funzionalità alla scadenza.");
+    const confirmCancel = window.confirm("Sei sicuro di voler disdire il tuo abbonamento Mnemora Premium? Perderai l'accesso a tutte le funzionalità alla scadenza.");
     if (!confirmCancel) return;
 
     setIsCancelingSub(true);
@@ -1444,7 +1444,7 @@ function MainAppContent() {
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <title>${topicTitle} — MinervaAI</title>
+  <title>${topicTitle} — Mnemora</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -1520,7 +1520,7 @@ function MainAppContent() {
 <body>
   <div class="doc-header">
     <div class="doc-meta">
-      <span class="doc-brand">MinervaAI • Compendio Didattico</span>
+      <span class="doc-brand">Mnemora • Compendio Didattico</span>
       <span>${dayTitle ? `${dayTitle} • ` : ''}${dayDate}</span>
     </div>
     <div class="doc-title">${topicTitle}</div>
@@ -1528,7 +1528,7 @@ function MainAppContent() {
   </div>
   <main>${bodyHtml}${tfSectionHtml}</main>
   <div class="doc-footer">
-    <span>MinervaAI • Piattaforma di Studio AI</span>
+    <span>Mnemora • Compendio di Studio</span>
     <span>Esportato il ${new Date().toLocaleDateString('it-IT')}</span>
   </div>
   <script>
@@ -2097,7 +2097,7 @@ function MainAppContent() {
   const handleGenerateLesson = async (dayNum, topic) => {
     if (isGeneratingLesson || !activeProject) return;
     setIsGeneratingLesson(true);
-    setLessonGenStatus({ stage: 1, text: 'Admin AI: analisi del syllabus e pianificazione sezioni senza sovrapposizioni...' });
+    setLessonGenStatus({ stage: 1, text: 'Analisi del programma e pianificazione delle sezioni...' });
 
     try {
       const dbData = await getProjectDataFromDB(activeProject.id);
@@ -2182,8 +2182,8 @@ function MainAppContent() {
         stage: 3,
         text:
           validDrafts.length > 0
-            ? `Macro-Agente AI: confronto delle ${validDrafts.length} lezioni e sintesi della versione definitiva...`
-            : 'Macro-Agente AI: redazione della lezione definitiva...',
+            ? `Confronto e sintesi delle ${validDrafts.length} stesure per la versione definitiva...`
+            : 'Redazione della lezione definitiva...',
       });
 
       let lessonContent = '';
@@ -2219,7 +2219,7 @@ function MainAppContent() {
           const bestDraft = [...validDrafts].sort((a, b) => b.draft.length - a.draft.length)[0];
           lessonContent = bestDraft.draft.trim();
         } else {
-          throw new Error('Nessun contenuto generato dal server AI. Riprova tra qualche secondo.');
+          throw new Error('Nessun contenuto generato dal server. Riprova tra qualche secondo.');
         }
       }
 
@@ -3270,7 +3270,7 @@ function MainAppContent() {
       const imagesMap = buildImagesMapFromFiles(activeProject?.files || []);
       const res = await createSharedItem(user.id, {
         itemType: 'lesson',
-        title: currentSelectedTopic.title || 'Lezione MinervaAI',
+        title: currentSelectedTopic.title || 'Lezione Mnemora',
         subtitle: activeProject?.description || 'Compendio Didattico',
         payload: { lesson: cleanLesson, imagesMap },
       });
@@ -3392,7 +3392,7 @@ function MainAppContent() {
           </div>
           <div className="flex items-center space-x-2 text-sm text-gray-400">
             <RefreshCw size={16} className="animate-spin text-blue-500" />
-            <span>Avvio di MinervaAI...</span>
+            <span>Avvio di Mnemora...</span>
           </div>
         </div>
       </div>
@@ -3445,7 +3445,7 @@ function MainAppContent() {
               <AppLogo className="w-16 h-16" imgClassName="w-16 h-16 object-contain drop-shadow-xl" />
             </div>
             <h1 className="text-2xl font-bold text-gray-100 tracking-tight flex items-center justify-center gap-2">
-              MinervaAI
+              Mnemora
             </h1>
             <p className="text-xs text-gray-400">
               {authMode === 'login' && 'Accedi al tuo account per visualizzare i tuoi progetti di studio e le tue lezioni.'}
@@ -4110,7 +4110,7 @@ function MainAppContent() {
                   <div className="space-y-1">
                     <h4 className="text-base font-bold text-gray-100">Formulazione delle domande...</h4>
                     <p className="text-xs text-gray-400 max-w-sm mx-auto">
-                      L'AI sta strutturando {quizNumQuestions} quesiti con terminologia specialistica e chiarezza didattica.
+                      Mnemora sta strutturando {quizNumQuestions} quesiti con terminologia specialistica e chiarezza didattica.
                     </p>
                   </div>
                 </div>
@@ -4550,15 +4550,15 @@ function MainAppContent() {
                 setHomeTab('projects');
               }}
               className="flex items-center gap-2 cursor-pointer select-none group min-w-0"
-              title="Torna alla Home di MinervaAI"
+              title="Torna alla Home di Mnemora"
             >
               <img 
                 src={logoImg} 
-                alt="MinervaAI" 
+                alt="Mnemora" 
                 className="w-7 h-7 sm:w-8 sm:h-8 object-contain rounded-lg shadow-sm shrink-0" 
               />
               <span className="font-bold text-base sm:text-lg tracking-tight bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 bg-clip-text text-transparent truncate">
-                MinervaAI
+                Mnemora
               </span>
             </div>
           </div>
@@ -5020,7 +5020,7 @@ function MainAppContent() {
                     </div>
                     <div>
                       <div className={`font-semibold text-sm ${theme === 'light' ? 'text-slate-900' : 'text-gray-100'}`}>Cerca online</div>
-                      <div className={`text-[11px] mt-0.5 ${theme === 'light' ? 'text-slate-500' : 'text-gray-400'}`}>L'AI strutturerà il programma accademico completo senza file.</div>
+                      <div className={`text-[11px] mt-0.5 ${theme === 'light' ? 'text-slate-500' : 'text-gray-400'}`}>Mnemora strutturerà il programma accademico completo senza file.</div>
                     </div>
                   </div>
                 </div>
@@ -5132,7 +5132,7 @@ function MainAppContent() {
                       <span>Ricerca e Strutturazione Online Attiva</span>
                     </div>
                     <p className="text-[11px] leading-relaxed text-indigo-200/80">
-                      L'AI costruirà il piano di studio basandosi sui programmi accademici per <strong>"{examDescription || 'la materia scelta'}"</strong> senza richiedere file.
+                      Mnemora costruirà il piano di studio basandosi sui programmi accademici per <strong>"{examDescription || 'la materia scelta'}"</strong> senza richiedere file.
                     </p>
                   </div>
                 )}
@@ -5438,7 +5438,7 @@ function MainAppContent() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-600 dark:text-gray-300">
-                    Strumenti AI del Corso
+                    Strumenti del Corso
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-gray-400">
                     Tutte le funzioni avanzate per preparare questo esame al massimo.
@@ -5460,9 +5460,9 @@ function MainAppContent() {
                     <GraduationCap size={19} />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">Esame Orale AI</div>
+                    <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">Esame Orale</div>
                     <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5 leading-snug">
-                      Simula un&apos;interrogazione a voce col Professore AI
+                      Simula un&apos;interrogazione a voce con il Professore
                     </p>
                   </div>
                 </button>
@@ -6012,7 +6012,7 @@ function MainAppContent() {
                             className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 disabled:opacity-40 transition"
                           >
                             <RefreshCw size={14} className={isGeneratingLesson ? 'animate-spin' : ''} />
-                            <span>Rigenera lezione AI</span>
+                            <span>Rigenera lezione</span>
                           </button>
                         </div>
                       )}
@@ -6410,14 +6410,14 @@ function MainAppContent() {
                           Teamwork Multi-Agente in corso...
                         </div>
                         <div className="text-xs text-indigo-600 dark:text-indigo-300 font-medium">
-                          {lessonGenStatus.text || 'Admin AI: analisi del syllabus e pianificazione sezioni...'}
+                          {lessonGenStatus.text || 'Analisi del syllabus e pianificazione sezioni...'}
                         </div>
                       </div>
                       <div className="w-full grid grid-cols-3 gap-2 pt-1">
                         {[
                           { n: 1, title: '1. Admin', sub: 'Syllabus & Sezioni' },
                           { n: 2, title: '2. Teamwork', sub: '3 Lezioni Parallele' },
-                          { n: 3, title: '3. Macro-Agente', sub: 'Sintesi Definitiva' },
+                          { n: 3, title: '3. Redazione', sub: 'Versione Definitiva' },
                         ].map((step) => {
                           const active = (lessonGenStatus.stage || 1) === step.n;
                           const done = (lessonGenStatus.stage || 1) > step.n;
@@ -6476,7 +6476,7 @@ function MainAppContent() {
                           {currentSelectedTopic?.title || 'Pronto a iniziare questa lezione?'}
                         </div>
                         <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed">
-                          MinervaAI preparerà un compendio completo dai tuoi materiali con spiegazioni chiare, tabelle e domande interattive.
+                          Mnemora preparerà un compendio completo dai tuoi materiali con spiegazioni chiare, tabelle e domande interattive.
                         </p>
                       </div>
 
@@ -6519,7 +6519,7 @@ function MainAppContent() {
                   <span className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-blue-500 flex items-center justify-center shadow-md">
                     <Sparkles size={15} className="text-white" />
                   </span>
-                  <span className="text-xs font-bold">Chiedi all&apos;AI</span>
+                  <span className="text-xs font-bold">Chiedi al Tutor</span>
                   <Send size={13} className="text-indigo-300" />
                 </button>
               )}
@@ -6535,7 +6535,7 @@ function MainAppContent() {
                   <button
                     onClick={() => setIsTutorDrawerOpen(false)}
                     className="p-1 rounded-lg hover:bg-geminiHover text-gray-400 hover:text-white transition"
-                    title="Chiudi Tutor AI"
+                    title="Chiudi Tutor"
                   >
                     <X size={16} />
                   </button>
@@ -6629,7 +6629,7 @@ function MainAppContent() {
                   {isTranscribingLessonAudio && (
                     <div className="flex items-center gap-2 mb-2 px-3 py-1.5 bg-blue-950/70 border border-blue-500/50 rounded-xl text-[11px] text-blue-200">
                       <RefreshCw size={12} className="animate-spin text-blue-400" />
-                      <span>Trascrizione vocale AI...</span>
+                      <span>Trascrizione vocale...</span>
                     </div>
                   )}
 
@@ -6658,7 +6658,7 @@ function MainAppContent() {
                           ? 'bg-red-600 text-white animate-pulse' 
                           : 'text-gray-400 hover:text-amber-400 hover:bg-geminiHover'
                       }`}
-                      title={isRecordingLessonAudio ? "Ferma registrazione" : "Dettatura vocale AI"}
+                      title={isRecordingLessonAudio ? "Ferma registrazione" : "Dettatura vocale"}
                     >
                       {isRecordingLessonAudio ? <MicOff size={13} /> : <Mic size={13} />}
                     </button>
@@ -6714,13 +6714,13 @@ function MainAppContent() {
                     {/* INTESTAZIONE COMPATTA HOME */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <img src={logoImg} alt="MinervaAI Logo" className="w-11 h-11 object-contain drop-shadow-md rounded-xl shrink-0" />
+                        <img src={logoImg} alt="Mnemora Logo" className="w-11 h-11 object-contain drop-shadow-md rounded-xl shrink-0" />
                         <div>
                           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-gray-100">
                             Cosa vuoi studiare oggi?
                           </h1>
                           <p className="text-xs text-slate-500 dark:text-gray-400">
-                            Scegli se aprire una Chat AI oppure gestire i tuoi Progetti di studio.
+                            Scegli se aprire una Chat col Tutor oppure gestire i tuoi Progetti di studio.
                           </p>
                         </div>
                       </div>
@@ -7056,7 +7056,7 @@ function MainAppContent() {
                     >
                       {msg.role === 'assistant' && (
                         <div className="w-8 h-8 rounded-lg bg-blue-600/10 border border-blue-500/30 flex items-center justify-center shrink-0 mt-1 shadow-sm overflow-hidden p-1">
-                          <img src={logoImg} alt="MinervaAI" className="w-full h-full object-contain" />
+                          <img src={logoImg} alt="Mnemora" className="w-full h-full object-contain" />
                         </div>
                       )}
 
@@ -7161,13 +7161,13 @@ function MainAppContent() {
                 {isLoading && (
                   <div className="flex gap-3 justify-start">
                     <div className="w-8 h-8 rounded-lg bg-blue-600/10 border border-blue-500/30 flex items-center justify-center shrink-0 mt-1 overflow-hidden p-1">
-                      <img src={logoImg} alt="MinervaAI" className="w-full h-full object-contain" />
+                      <img src={logoImg} alt="Mnemora" className="w-full h-full object-contain" />
                     </div>
                     <div className="bg-geminiDarkSecondary border border-geminiBorder px-4 py-3 rounded-2xl rounded-tl-sm text-sm text-gray-400 flex items-center gap-2">
                       <div className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
                       <div className="w-2 h-2 rounded-full bg-blue-400 animate-pulse delay-150" />
                       <div className="w-2 h-2 rounded-full bg-blue-400 animate-pulse delay-300" />
-                      <span className="ml-1 text-xs">L'AI sta elaborando la risposta...</span>
+                      <span className="ml-1 text-xs">Elaborazione della risposta...</span>
                     </div>
                   </div>
                 )}
@@ -7223,7 +7223,7 @@ function MainAppContent() {
                 {isTranscribingAudio && (
                   <div className="flex items-center gap-2 mb-2 px-4 py-2 bg-blue-950/60 border border-blue-500/50 rounded-2xl text-xs text-blue-200 shadow-lg">
                     <RefreshCw size={14} className="animate-spin text-blue-400" />
-                    <span>Trascrizione vocale AI in corso...</span>
+                    <span>Trascrizione vocale in corso...</span>
                   </div>
                 )}
 
@@ -7255,7 +7255,7 @@ function MainAppContent() {
                         ? 'bg-red-600 text-white animate-pulse' 
                         : 'text-gray-400 hover:text-amber-400 hover:bg-geminiHover'
                     }`}
-                    title={isRecordingAudio ? "Ferma registrazione" : "Dettatura vocale AI"}
+                    title={isRecordingAudio ? "Ferma registrazione" : "Dettatura vocale"}
                   >
                     {isRecordingAudio ? <MicOff size={18} /> : <Mic size={18} />}
                   </button>
@@ -7286,7 +7286,7 @@ function MainAppContent() {
                 </div>
                 
                 <div className="text-center mt-2 text-[11px] text-gray-500 flex items-center justify-center gap-2 flex-wrap">
-                  <span>Trascina file fino a 10 elementi • Dettatura vocale AI • Esportazione PDF</span>
+                  <span>Trascina file fino a 10 elementi • Dettatura vocale • Esportazione PDF</span>
                   <span>•</span>
                   <button
                     type="button"
@@ -7446,7 +7446,7 @@ function MainAppContent() {
                 Termini di Servizio e Privacy Policy
               </h3>
               <p className={`text-xs max-w-sm mx-auto ${theme === 'light' ? 'text-slate-500' : 'text-gray-400'}`}>
-                Benvenuto su MinervaAI. Prima di iniziare, è necessario prendere visione e accettare le condizioni di utilizzo e l'informativa privacy (GDPR).
+                Benvenuto su Mnemora. Prima di iniziare, è necessario prendere visione e accettare le condizioni di utilizzo e l'informativa privacy (GDPR).
               </p>
             </div>
 
@@ -7512,7 +7512,7 @@ function MainAppContent() {
               className="w-full py-3.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold rounded-2xl text-xs transition shadow-xl shadow-blue-600/25 flex items-center justify-center gap-2"
             >
               <CheckCircle2 size={16} />
-              <span>Accetta e Continua su MinervaAI</span>
+              <span>Accetta e Continua su Mnemora</span>
             </button>
           </div>
         </div>
@@ -7578,7 +7578,7 @@ function MainAppContent() {
                   <h4 className="text-sm font-bold text-slate-900 dark:text-gray-100">4. Requisiti di Età e Minori</h4>
                   <p>In conformità all&apos;art. 8 GDPR e all&apos;art. 2-quinquies del D.Lgs. 196/2003 (Codice Privacy italiano), la registrazione autonoma è consentita a utenti che abbiano compiuto almeno <strong>14 anni</strong>. Per gli utenti minori di 18 anni, la sottoscrizione di piani a pagamento deve avvenire con l&apos;autorizzazione o tramite chi esercita la responsabilità genitoriale.</p>
 
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-gray-100">5. Registrazione Audio in Aula (Sbobina AI)</h4>
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-gray-100">5. Registrazione Audio in Aula (Sbobinatura)</h4>
                   <p>Qualora l&apos;utente utilizzi la funzione di registrazione o caricamento audio di lezioni universitarie/scolastiche, dichiara e garantisce di farlo nel rispetto dei regolamenti del proprio istituto e dei diritti del docente, per <strong>uso strettamente personale di studio</strong>, con espresso divieto di diffusione, pubblicazione o cessione a terzi della registrazione o della sbobina.</p>
 
                   <h4 className="text-sm font-bold text-slate-900 dark:text-gray-100">6. Condivisione Pubblica di Contenuti (Link Condivisi)</h4>
@@ -7665,13 +7665,13 @@ function MainAppContent() {
                 <GraduationCap size={24} />
               </div>
               <h2 className="text-xl font-bold text-gray-100">
-                {authMode === 'login' && 'Accedi a MinervaAI'}
+                {authMode === 'login' && 'Accedi a Mnemora'}
                 {authMode === 'signup' && 'Crea il tuo Account'}
                 {authMode === 'reset' && 'Recupera Password'}
               </h2>
               <p className="text-xs text-gray-400">
                 {authMode === 'login' && 'Sincronizza le tue guide e le tue chat su tutti i tuoi dispositivi.'}
-                {authMode === 'signup' && 'Unisciti a MinervaAI per salvare i tuoi piani di studio nel cloud.'}
+                {authMode === 'signup' && 'Unisciti a Mnemora per salvare i tuoi piani di studio nel cloud.'}
                 {authMode === 'reset' && 'Inserisci la tua email per ricevere il link di ripristino.'}
               </p>
             </div>

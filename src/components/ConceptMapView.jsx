@@ -926,7 +926,7 @@ export default function ConceptMapView({
           className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 disabled:opacity-60 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/25 transition shrink-0"
         >
           {isGenerating ? <RefreshCw size={14} className="animate-spin" /> : <Sparkles size={14} />}
-          {isGenerating ? 'Creazione Mappa AI...' : 'Genera Mappa AI'}
+          {isGenerating ? 'Creazione Mappa...' : 'Genera Mappa'}
         </button>
       </div>
 
@@ -1483,7 +1483,7 @@ export default function ConceptMapView({
           </div>
           <h3 className="font-extrabold text-base">Trasforma questa lezione in una Mappa Concettuale Interattiva</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-            Con un clic l&apos;AI organizza i concetti chiave in nodi colorati modificabili, perfetti per memorizzare velocemente e ripassare prima dell&apos;esame.
+            Con un clic Mnemora organizza i concetti chiave in nodi colorati modificabili, perfetti per memorizzare velocemente e ripassare prima dell&apos;esame.
           </p>
           <button
             onClick={handleGenerateMap}
@@ -1491,7 +1491,7 @@ export default function ConceptMapView({
             className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold text-xs shadow-lg shadow-indigo-500/25 transition"
           >
             {isGenerating ? <RefreshCw size={14} className="animate-spin" /> : <Sparkles size={14} />}
-            {isGenerating ? 'Generazione in corso...' : 'Crea la tua prima Mappa AI'}
+            {isGenerating ? 'Generazione in corso...' : 'Crea la tua prima Mappa'}
           </button>
         </div>
       )}

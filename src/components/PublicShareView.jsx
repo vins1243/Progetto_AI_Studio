@@ -22,7 +22,7 @@ export default function PublicShareView({
             <Sparkles size={16} />
           </div>
           <div>
-            <div className="font-extrabold text-sm text-rose-900">MinervaAI</div>
+            <div className="font-extrabold text-sm text-rose-900">Mnemora</div>
             <div className="text-[11px] text-slate-500">Contenuto condiviso in sola lettura</div>
           </div>
         </div>
@@ -41,7 +41,7 @@ export default function PublicShareView({
         <div className="border-b-2 border-rose-600 pb-4 space-y-1">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-rose-600">
             <BookOpen size={13} />
-            <span>{sharedItem.subtitle || 'Compendio Didattico MinervaAI'}</span>
+            <span>{sharedItem.subtitle || 'Compendio Didattico Mnemora'}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900">{sharedItem.title}</h1>
         </div>
@@ -74,14 +74,14 @@ export default function PublicShareView({
         <div className="p-6 rounded-3xl bg-gradient-to-r from-rose-600 to-fuchsia-700 text-white text-center space-y-3 shadow-xl">
           <div className="text-lg font-extrabold">Ti sono utili questi appunti?</div>
           <p className="text-xs text-rose-100 max-w-md mx-auto">
-            Carica i tuoi PDF o registra le lezioni in aula: MinervaAI genera piani d&apos;esame, compendi completi, mappe mentali, flashcard e simulazioni orali in pochi secondi.
+            Carica i tuoi PDF o registra le lezioni in aula: Mnemora crea piani d&apos;esame, compendi completi, mappe mentali, flashcard e simulazioni orali in pochi secondi.
           </p>
           <button
             type="button"
             onClick={onTryMinerva}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-rose-700 font-extrabold text-xs shadow-md hover:bg-rose-50 transition"
           >
-            <span>Prova MinervaAI Gratis</span>
+            <span>Prova Mnemora Gratis</span>
             <ArrowRight size={14} />
           </button>
         </div>

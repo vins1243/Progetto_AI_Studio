@@ -122,7 +122,7 @@ export default function GlossaryModal({
               className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 transition"
             >
               {isGenerating ? <RefreshCw size={13} className="animate-spin" /> : <Sparkles size={13} />}
-              <span>{isGenerating ? 'Estrazione...' : entries.length ? 'Aggiorna AI' : 'Genera Glossario AI'}</span>
+              <span>{isGenerating ? 'Estrazione...' : entries.length ? 'Aggiorna' : 'Genera Glossario'}</span>
             </button>
             <button onClick={onClose} className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2b1824] transition">
               <X size={16} />
@@ -171,7 +171,7 @@ export default function GlossaryModal({
               <BookMarked size={32} className="mx-auto text-indigo-400 opacity-75" />
               <div className="font-bold text-sm">{entries.length === 0 ? 'Nessun glossario generato ancora' : 'Nessun risultato per questo filtro'}</div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Clicca su <strong>Genera Glossario AI</strong> per estrarre automaticamente tutte le definizioni, formule e soglie chiave del corso.
+                Clicca su <strong>Genera Glossario</strong> per estrarre automaticamente tutte le definizioni, formule e soglie chiave del corso.
               </p>
             </div>
           ) : (
