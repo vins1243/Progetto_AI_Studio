@@ -244,13 +244,19 @@ export function getQuotaBucketForAction(action, isLessonGeneration) {
     action === 'generate_lesson' ||
     action === 'lesson_plan' ||
     action === 'lesson_draft' ||
-    action === 'lesson_synthesize'
+    action === 'lesson_synthesize' ||
+    action === 'lecture_write_notes'
   ) {
     return 'lessons';
   }
   if (action === 'generate_concept_map') return 'maps';
   if (action === 'generate_quiz' || action === 'evaluate_open_answer') return 'quizzes';
-  if (action === 'transcribe_audio' || action === 'get_usage') return null;
+  if (
+    action === 'transcribe_audio' ||
+    action === 'transcribe_lecture_chunk' ||
+    action === 'lecture_build_outline' ||
+    action === 'get_usage'
+  ) return null;
   return 'chat';
 }
 

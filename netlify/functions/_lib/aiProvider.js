@@ -677,34 +677,52 @@ export async function transcribeAudio({ audioBase64, audioMimeType }) {
   }
 
   if (openaiKey) {
-    const ext = mime.includes('mp4') || mime.includes('m4a')
+    return await transcribeAudioWithWhisper({ audioBase64, audioMimeType });
+  }
+
+  throw new Error('Nessuna chiave API configurata per la trascrizione vocale.');
+}
+
+// -------------------------------------------------------------
+// TRASCRIZIONE AUDIO DEDICATA CON OPENAI WHISPER (SBOBINATURA CHUNK)
+// -------------------------------------------------------------
+export async function transcribeAudioWithWhisper({ audioBase64, audioMimeType, promptHint = '' }) {
+  const openaiKey = process.env.OPENAI_API_KEY;
+  if (!openaiKey) {
+    throw new Error('OPENAI_API_KEY non configurata su Netlify. Aggiungila nelle variabili ambiente per usare Whisper.');
+  }
+
+  const rawBase64 = audioBase64.includes('base64,') ? audioBase64.split('base64,')[1] : audioBase64;
+  const mime = (audioMimeType || 'audio/wav').split(';')[0].trim().toLowerCase();
+  const ext = mime.includes('wav')
+    ? 'wav'
+    : mime.includes('mp4') || mime.includes('m4a')
       ? 'mp4'
       : mime.includes('mpeg') || mime.includes('mp3')
         ? 'mp3'
         : mime.includes('ogg')
           ? 'ogg'
-          : mime.includes('wav')
-            ? 'wav'
-            : 'webm';
-    const buffer = Buffer.from(rawBase64, 'base64');
-    const formData = new FormData();
-    formData.append('file', new Blob([buffer], { type: mime }), `audio.${ext}`);
-    formData.append('model', 'whisper-1');
-    formData.append('language', 'it');
+          : 'webm';
 
-    const res = await fetch('https://api.openai.com/v1/audio/transcriptions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${openaiKey}` },
-      body: formData,
-    });
-
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`Whisper HTTP ${res.status}: ${errText.slice(0, 200)}`);
-    }
-    const data = await res.json();
-    return { text: data.text || '', modelUsed: 'whisper-1' };
+  const buffer = Buffer.from(rawBase64, 'base64');
+  const formData = new FormData();
+  formData.append('file', new Blob([buffer], { type: mime }), `chunk.${ext}`);
+  formData.append('model', 'whisper-1');
+  formData.append('language', 'it');
+  if (promptHint && String(promptHint).trim()) {
+    formData.append('prompt', String(promptHint).trim().slice(0, 600));
   }
 
-  throw new Error('Nessuna chiave API configurata per la trascrizione vocale.');
+  const res = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${openaiKey}` },
+    body: formData,
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Whisper HTTP ${res.status}: ${errText.slice(0, 220)}`);
+  }
+  const data = await res.json();
+  return { text: (data.text || '').trim(), modelUsed: 'whisper-1' };
 }

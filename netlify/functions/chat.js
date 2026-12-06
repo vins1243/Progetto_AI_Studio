@@ -15,6 +15,7 @@ import {
   streamAIResponse,
   streamAIToWriter,
   transcribeAudio,
+  transcribeAudioWithWhisper,
   extractRelevantChunks,
   createSmartFileDigest,
 } from './_lib/aiProvider.js';
@@ -104,6 +105,13 @@ export default async (req) => {
     finishOral,
     errorItems,
     transcriptText,
+    outline,
+    chunkIndex,
+    totalChunks,
+    previousContext,
+    sectionBatch,
+    includeIntro,
+    includeQuiz,
   } = payload;
 
   try {
@@ -645,7 +653,161 @@ MATERIALE:\n${sourceText.slice(0, 24000)}`;
     }
 
     // -------------------------------------------------------------
-    // AZIONE 2F: SBOBINA & COMPENDIO DA LEZIONE REGISTRATA IN AULA
+    // AZIONE 2F-1: TRASCRIZIONE SINGOLO CHUNK AUDIO (<= 3MB) VIA WHISPER
+    // -------------------------------------------------------------
+    if (action === 'transcribe_lecture_chunk') {
+      if (!audioBase64) {
+        return jsonResponse({ error: 'Chunk audio mancante.' }, 400);
+      }
+      const promptHint = [
+        examDescription ? `Materia: ${examDescription}.` : '',
+        topicTitle ? `Lezione: ${topicTitle}.` : '',
+        previousContext ? String(previousContext).slice(-260) : '',
+      ].filter(Boolean).join(' ');
+
+      const tr = await transcribeAudioWithWhisper({
+        audioBase64,
+        audioMimeType: audioMimeType || 'audio/wav',
+        promptHint,
+      });
+
+      return jsonResponse({
+        text: (tr?.text || '').trim(),
+        modelUsed: tr?.modelUsed || 'whisper-1',
+        chunkIndex: Number(chunkIndex) || 0,
+        totalChunks: Number(totalChunks) || 1,
+      });
+    }
+
+    // -------------------------------------------------------------
+    // AZIONE 2F-2: GENERA INDICE INTERNO DALLA TRASCRIZIONE GREZZA UNITA
+    // -------------------------------------------------------------
+    if (action === 'lecture_build_outline') {
+      const rawTranscript = String(transcriptText || '').trim();
+      if (!rawTranscript) {
+        return jsonResponse({ error: 'Trascrizione grezza mancante.' }, 400);
+      }
+
+      const outlineSystem = `Sei un eccellente curatore didattico universitario.
+Analizza l'intera trascrizione grezza di una lezione in aula (generata da Whisper) e costruisci un INDICE INTERNO RIGOROSO E COMPLETO in formato JSON.
+
+REGOLE OBBLIGATORIE:
+1. Copri TUTTI gli argomenti trattati dal professore dall'inizio alla fine della trascrizione, senza saltare nulla.
+2. Elimina intercalari e chiacchiere logistiche ("mi sentite?", "aprite pagina..."), ma mantieni ogni concetto tecnico, definizione, formula, valore numerico, classificazione, esempio clinico/pratico o domanda d'esame citata dal docente.
+3. Organizza da 3 a 10 sezioni logiche coerenti.
+4. Restituisci ESCLUSIVAMENTE un JSON valido con questa struttura esatta:
+{
+  "title": "Titolo chiaro e preciso della lezione",
+  "summary": "Breve panoramica (2-3 frasi) degli obiettivi della lezione",
+  "sections": [
+    {
+      "id": 1,
+      "heading": "Titolo della sezione",
+      "keyPoints": ["punto chiave 1 con eventuali numeri/definizioni", "punto chiave 2"],
+      "teacherNotes": "Eventuale precisazione, eccezione o dritta d'esame detta dal docente (oppure stringa vuota)"
+    }
+  ]
+}`;
+
+      const outlineUser = `MATERIA: "${examDescription || 'Lezione Universitaria'}"
+TITOLO SUGGERITO: "${topicTitle || 'Sbobina Lezione'}"
+LUNGHEZZA TRASCRIZIONE: ${rawTranscript.length} caratteri
+
+TRASCRIZIONE GREZZA UNITA:
+${rawTranscript.slice(0, 65000)}`;
+
+      const { text, modelUsed } = await generateAI({
+        tier: 'light',
+        systemPrompt: outlineSystem,
+        messages: [{ role: 'user', content: outlineUser }],
+        temperature: 0.2,
+        maxTokens: 4096,
+        jsonMode: true,
+      });
+
+      const parsed = safeParseJson(text, null);
+      if (!parsed || !Array.isArray(parsed.sections) || parsed.sections.length === 0) {
+        return jsonResponse({
+          outline: {
+            title: topicTitle || 'Sbobina Lezione',
+            summary: 'Appunti strutturati generati dalla trascrizione della lezione.',
+            sections: [
+              { id: 1, heading: 'Panoramica e Concetti Fondamentali', keyPoints: ['Contenuti principali della lezione'], teacherNotes: '' },
+              { id: 2, heading: 'Approfondimenti ed Esempi del Docente', keyPoints: ['Dettagli tecnici ed esempi'], teacherNotes: '' },
+              { id: 3, heading: 'Sintesi Finale e Punti d\'Esame', keyPoints: ['Riepilogo operativo'], teacherNotes: '' },
+            ],
+          },
+          modelUsed,
+        });
+      }
+
+      return jsonResponse({ outline: parsed, modelUsed });
+    }
+
+    // -------------------------------------------------------------
+    // AZIONE 2F-3: SCRIVE IL FILE FINALE DI STUDIO DALL'INDICE + TRASCRIZIONE
+    // -------------------------------------------------------------
+    if (action === 'lecture_write_notes') {
+      const rawTranscript = String(transcriptText || '').trim();
+      if (!rawTranscript) {
+        return jsonResponse({ error: 'Trascrizione grezza mancante.' }, 400);
+      }
+
+      const targetSections = Array.isArray(sectionBatch) && sectionBatch.length > 0
+        ? sectionBatch
+        : (Array.isArray(outline?.sections) ? outline.sections : []);
+
+      const outlineBlock = targetSections.length > 0
+        ? targetSections.map((s, i) => {
+            const pts = Array.isArray(s.keyPoints) ? s.keyPoints.map((p) => `  - ${p}`).join('\n') : '';
+            const tn = s.teacherNotes ? `\n  - Nota del Docente: ${s.teacherNotes}` : '';
+            return `${s.id || i + 1}. ${s.heading}\n${pts}${tn}`;
+          }).join('\n\n')
+        : 'Struttura la lezione in sezioni chiare con titoli ## e ###.';
+
+      const wantIntro = includeIntro !== false;
+      const wantQuiz = includeQuiz !== false;
+
+      const writeSystem = `Sei un professore e sbobinatore universitario d'eccellenza.
+Il tuo compito è trasformare la trascrizione grezza Whisper in un FILE FINALE DI STUDIO completo, chiaro, rigoroso e pronto per preparare l'esame, seguendo FEDELMENTE l'Indice Interno fornito.
+
+REGOLE DI STESURA:
+- ${wantIntro ? 'Apri con il titolo # della lezione e una breve sintesi introduttiva + indice puntato delle sezioni.' : 'NON ripetere il titolo # principale né l\'introduzione (stai continuando la stesura delle sezioni successive).'}
+- Sviluppa OGNI sezione assegnata dell'indice con titolo ##, sotto-sezioni ###, elenchi chiari, grassetti sui termini chiave e tabelle Markdown quando utili per confronti o classificazioni.
+- Correggi errori fonetici di Whisper (es. termini tecnici storpiati) deducendoli dal contesto della materia, senza inventare nulla che contraddica il docente.
+- Inserisci box callout (> **Nota del Docente:** ...) per sottolineare dettagli su cui il professore ha insistito o possibili domande d'esame.
+- ${wantQuiz ? 'Concludi obbligatoriamente con la sezione "## Verifica Rapida (Vero o Falso)" contenente 4 affermazioni numerate con risposta [VERO] o [FALSO] e spiegazione breve.' : 'NON inserire ancora la Verifica Rapida finale.'}
+- Scrivi in italiano impeccabile, stile dispensa universitaria ad alta leggibilità.`;
+
+      const writeUser = `MATERIA: "${examDescription || 'Lezione Universitaria'}"
+TITOLO LEZIONE: "${outline?.title || topicTitle || 'Sbobina Lezione'}"
+${outline?.summary ? `SINTESI GENERALE: ${outline.summary}` : ''}
+
+SEZIONI DELL'INDICE INTERNO DA SVILUPPARE ORA:
+${outlineBlock}
+
+TRASCRIZIONE GREZZA COMPLETA (FONTE DI VERITÀ):
+${rawTranscript.slice(0, 60000)}`;
+
+      const { text, modelUsed } = await generateAI({
+        tier: 'light',
+        systemPrompt: writeSystem,
+        messages: [{ role: 'user', content: writeUser }],
+        temperature: 0.25,
+        maxTokens: 8192,
+      });
+
+      if (wantQuiz) {
+        await recordUsage();
+      }
+      return jsonResponse({
+        notes: (text || '').trim(),
+        modelUsed,
+      });
+    }
+
+    // -------------------------------------------------------------
+    // AZIONE 2F: SBOBINA & COMPENDIO DA LEZIONE REGISTRATA IN AULA (LEGACY)
     // -------------------------------------------------------------
     if (action === 'transcribe_lecture_to_notes') {
       let rawTranscript = String(transcriptText || '').trim();
