@@ -3,10 +3,10 @@
 
 export const LEGAL_INFO = {
   brandName: 'Mnemora',
-  ownerName: '[INSERISCI NOME E COGNOME O RAGIONE SOCIALE]',
-  vatNumber: '[INSERISCI PARTITA IVA]',
-  legalAddress: '[INSERISCI INDIRIZZO SEDE LEGALE, CAP, CITTÀ, ITALIA]',
+  ownerName: 'Vincenzo Raffaele De Santis (Progetto Mnemora — Beta)',
+  vatNumber: 'Non applicabile (servizio attualmente in Beta gratuita, nessun pagamento attivo)',
+  legalAddress: 'Italia (contatto diretto via email di supporto)',
   supportEmail: 'supporto@mnemora.it',
-  pecEmail: '[INSERISCI INDIRIZZO PEC]',
-  lastUpdated: '27/11/2026',
+  pecEmail: 'Disponibile su richiesta via email di supporto',
+  lastUpdated: '07/12/2026',
 };
