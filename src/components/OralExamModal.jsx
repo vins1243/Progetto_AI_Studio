@@ -13,6 +13,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { callAiApi, QuotaExceededError } from '../utils/apiClient.js';
+import { getSpeechLocale } from '../utils/i18n.js';
 
 export default function OralExamModal({
   isOpen,
@@ -40,7 +41,7 @@ export default function OralExamModal({
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'it-IT';
+      utter.lang = getSpeechLocale();
       utter.rate = 1.02;
       window.speechSynthesis.speak(utter);
     } catch {

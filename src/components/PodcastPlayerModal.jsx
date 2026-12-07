@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Headphones, Play, Pause, Square, RefreshCw, Sparkles } from 'lucide-react';
 import { streamAiApi, QuotaExceededError } from '../utils/apiClient.js';
+import { getSpeechLocale } from '../utils/i18n.js';
 
 export default function PodcastPlayerModal({
   isOpen,
@@ -80,7 +81,7 @@ export default function PodcastPlayerModal({
       setActiveIdx(idx);
       const seg = currentPodcast.segments[idx];
       const utter = new SpeechSynthesisUtterance(seg.text);
-      utter.lang = 'it-IT';
+      utter.lang = getSpeechLocale();
       utter.rate = rate;
       // Alterna tono/voce tra Marco (conduttore) ed Elena (professoressa)
       const isHost = String(seg.speaker || '').toLowerCase().includes('marco');

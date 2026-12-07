@@ -11,14 +11,29 @@ import {
   incrementUsage,
 } from './_lib/authAndQuota.js';
 import {
-  generateAI,
-  streamAIResponse,
-  streamAIToWriter,
-  transcribeAudio,
-  transcribeAudioWithWhisper,
+  generateAI as _generateAI,
+  streamAIResponse as _streamAIResponse,
+  streamAIToWriter as _streamAIToWriter,
+  transcribeAudio as _transcribeAudio,
+  transcribeAudioWithWhisper as _transcribeAudioWithWhisper,
   extractRelevantChunks,
   createSmartFileDigest,
 } from './_lib/aiProvider.js';
+
+const LANG_NAME_MAP = {
+  it: 'Italian',
+  en: 'English',
+  es: 'Spanish',
+  de: 'German',
+  fr: 'French',
+};
+
+function applyLanguageRule(systemPrompt, langCode) {
+  if (!langCode || langCode === 'it') return systemPrompt;
+  const langName = LANG_NAME_MAP[langCode] || 'English';
+  const rule = `\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write ALL user-facing output (headings, explanations, JSON string values, quiz questions, flashcards, summaries, oral exam dialogue, podcast scripts, glossary entries, and feedback) strictly in ${langName}. Keep JSON keys and technical tags unchanged.`;
+  return `${systemPrompt || ''}${rule}`;
+}
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -112,7 +127,22 @@ export default async (req) => {
     sectionBatch,
     includeIntro,
     includeQuiz,
+    language,
   } = payload;
+
+  const userLang = LANG_NAME_MAP[String(language || '').toLowerCase()]
+    ? String(language).toLowerCase()
+    : 'it';
+  const generateAI = (opts) =>
+    _generateAI({ ...opts, systemPrompt: applyLanguageRule(opts?.systemPrompt, userLang) });
+  const streamAIResponse = (opts) =>
+    _streamAIResponse({ ...opts, systemPrompt: applyLanguageRule(opts?.systemPrompt, userLang) });
+  const streamAIToWriter = (opts) =>
+    _streamAIToWriter({ ...opts, systemPrompt: applyLanguageRule(opts?.systemPrompt, userLang) });
+  const transcribeAudio = (opts) =>
+    _transcribeAudio({ ...opts, language: opts?.language || userLang });
+  const transcribeAudioWithWhisper = (opts) =>
+    _transcribeAudioWithWhisper({ ...opts, language: opts?.language || userLang });
 
   try {
     // 2. Carica profilo + fingerprint dispositivo (anti-multi-account Free) e verifica quote

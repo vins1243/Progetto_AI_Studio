@@ -632,11 +632,13 @@ export async function streamAIToWriter({
 // -------------------------------------------------------------
 // TRASCRIZIONE AUDIO MULTIMODALE (GEMINI FLASH -> FALLBACK WHISPER)
 // -------------------------------------------------------------
-export async function transcribeAudio({ audioBase64, audioMimeType }) {
+export async function transcribeAudio({ audioBase64, audioMimeType, language = 'it' }) {
   const rawBase64 = audioBase64.includes('base64,') ? audioBase64.split('base64,')[1] : audioBase64;
   const mime = (audioMimeType || 'audio/webm').split(';')[0].trim().toLowerCase();
   const geminiKey = process.env.GEMINI_API_KEY;
   const openaiKey = process.env.OPENAI_API_KEY;
+  const langNames = { it: 'Italian', en: 'English', es: 'Spanish', de: 'German', fr: 'French' };
+  const langCode = langNames[language] ? language : 'it';
 
   if (geminiKey) {
     for (const model of MODEL_TIERS.light.gemini) {
@@ -650,7 +652,7 @@ export async function transcribeAudio({ audioBase64, audioMimeType }) {
                 role: 'user',
                 parts: [
                   {
-                    text: 'Trascrivi fedelmente in italiano questo audio vocale dello studente. Restituisci SOLO il testo trascritto, con punteggiatura corretta, senza commenti o prefissi.',
+                    text: `Transcribe this student voice recording accurately in ${langNames[langCode]}. Return ONLY the transcribed text with proper punctuation, no comments or prefixes.`,
                   },
                   {
                     inlineData: {
@@ -677,7 +679,7 @@ export async function transcribeAudio({ audioBase64, audioMimeType }) {
   }
 
   if (openaiKey) {
-    return await transcribeAudioWithWhisper({ audioBase64, audioMimeType });
+    return await transcribeAudioWithWhisper({ audioBase64, audioMimeType, language: langCode });
   }
 
   throw new Error('Nessuna chiave API configurata per la trascrizione vocale.');
@@ -686,7 +688,7 @@ export async function transcribeAudio({ audioBase64, audioMimeType }) {
 // -------------------------------------------------------------
 // TRASCRIZIONE AUDIO DEDICATA CON OPENAI WHISPER (SBOBINATURA CHUNK)
 // -------------------------------------------------------------
-export async function transcribeAudioWithWhisper({ audioBase64, audioMimeType, promptHint = '' }) {
+export async function transcribeAudioWithWhisper({ audioBase64, audioMimeType, promptHint = '', language = 'it' }) {
   const openaiKey = process.env.OPENAI_API_KEY;
   if (!openaiKey) {
     throw new Error('OPENAI_API_KEY non configurata su Netlify. Aggiungila nelle variabili ambiente per usare Whisper.');
@@ -708,7 +710,10 @@ export async function transcribeAudioWithWhisper({ audioBase64, audioMimeType, p
   const formData = new FormData();
   formData.append('file', new Blob([buffer], { type: mime }), `chunk.${ext}`);
   formData.append('model', 'whisper-1');
-  formData.append('language', 'it');
+  const validWhisperLang = ['it', 'en', 'es', 'de', 'fr'].includes(String(language).toLowerCase())
+    ? String(language).toLowerCase()
+    : 'it';
+  formData.append('language', validWhisperLang);
   if (promptHint && String(promptHint).trim()) {
     formData.append('prompt', String(promptHint).trim().slice(0, 600));
   }

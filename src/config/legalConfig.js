@@ -6,7 +6,7 @@ export const LEGAL_INFO = {
   ownerName: 'Team Mnemora (Accesso Beta)',
   vatNumber: 'Non applicabile (servizio attualmente in Beta gratuita, nessun pagamento attivo)',
   legalAddress: 'Italia (contatto diretto via email di supporto)',
-  supportEmail: 'supporto@mnemora.it',
+  supportEmail: 'supporto@mnemora-education.it',
   pecEmail: 'Disponibile su richiesta via email di supporto',
   lastUpdated: '07/12/2026',
 };

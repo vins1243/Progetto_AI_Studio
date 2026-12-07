@@ -2,6 +2,7 @@
 
 import { getAccessToken } from '../supabaseClient.js';
 import { getStableDeviceId } from './deviceFingerprint.js';
+import { getCurrentLanguage } from './i18n.js';
 
 export class QuotaExceededError extends Error {
   constructor(message, details = {}) {
@@ -29,10 +30,14 @@ async function getAuthHeaders() {
 
 export async function callAiApi(payload) {
   const headers = await getAuthHeaders();
+  const bodyPayload = {
+    language: getCurrentLanguage(),
+    ...(payload || {}),
+  };
   const res = await fetch('/.netlify/functions/chat', {
     method: 'POST',
     headers,
-    body: JSON.stringify(payload),
+    body: JSON.stringify(bodyPayload),
   });
 
   const data = await res.json().catch(() => ({}));
@@ -56,7 +61,7 @@ export async function streamAiApi(payload, { onChunk, onMeta, onStatus } = {}) {
   const res = await fetch('/.netlify/functions/chat', {
     method: 'POST',
     headers,
-    body: JSON.stringify({ ...payload, stream: true }),
+    body: JSON.stringify({ language: getCurrentLanguage(), ...(payload || {}), stream: true }),
   });
 
   const contentType = res.headers.get('content-type') || '';

@@ -18,29 +18,106 @@ import {
   Volume2,
 } from 'lucide-react';
 import logoImg from '../logo.png';
+import { SUPPORTED_LANGS, t } from '../utils/i18n.js';
 
-const FAQ_ITEMS = [
-  {
-    q: 'Mnemora funziona sia per le scuole superiori che per l’università?',
-    a: 'Sì! Mnemora adatta automaticamente livello di approfondimento, linguaggio, tabelle, formule LaTeX e mappe concettuali alla materia e al grado di preparazione scelto (dalle verifiche delle superiori agli esami universitari più complessi).',
-  },
-  {
-    q: 'Cosa posso fare gratis con il piano Free?',
-    a: 'Puoi creare 1 progetto di studio completo con i tuoi PDF/Word/PowerPoint, generare fino a 3 compendi approfonditi, 2 mappe concettuali interattive, 2 verifiche/quiz e 10 messaggi al tutor ogni mese, senza inserire carta di credito.',
-  },
-  {
-    q: 'In cosa è più completo rispetto ad Algor Education?',
-    a: 'Oltre alle mappe concettuali interattive modificabili con modalità Ripasso Attivo e lettura vocale (TTS), Mnemora integra un pianificatore d’esame giornaliero, un editor WYSIWYG di compendi con formule LaTeX e immagini estratte dai tuoi PDF, un tutor chat che aggiorna il testo e quiz con voto in trentesimi.',
-  },
-  {
-    q: 'Posso disdire l’abbonamento Pro quando voglio?',
-    a: 'Certamente. La disdetta avviene con un clic dal portale clienti Stripe integrato nell’app, senza vincoli né costi nascosti. Mantieni l’accesso Pro fino alla fine del periodo già pagato.',
-  },
-];
+const FAQ_BY_LANG = {
+  it: [
+    {
+      q: 'Mnemora funziona sia per le scuole superiori che per l’università?',
+      a: 'Sì! Mnemora adatta automaticamente livello di approfondimento, linguaggio, tabelle, formule LaTeX e mappe concettuali alla materia e al grado di preparazione scelto (dalle verifiche delle superiori agli esami universitari più complessi).',
+    },
+    {
+      q: 'Cosa posso fare gratis con il piano Free?',
+      a: 'Puoi creare 1 progetto di studio completo con i tuoi PDF/Word/PowerPoint, generare fino a 3 compendi approfonditi, 2 mappe concettuali interattive, 2 verifiche/quiz e 10 messaggi al tutor ogni mese, senza inserire carta di credito.',
+    },
+    {
+      q: 'In cosa è diverso da altri strumenti di studio?',
+      a: 'Oltre alle mappe concettuali interattive modificabili con lettura vocale, Mnemora integra un pianificatore d’esame giornaliero, un editor di compendi con formule e immagini estratte dai tuoi PDF, sbobinatura da aula, flashcard Anki, esame orale a voce e quiz con voto.',
+    },
+    {
+      q: 'Posso disdire l’abbonamento quando voglio?',
+      a: 'Certamente. La disdetta avviene con un clic dal portale clienti integrato, senza vincoli né costi nascosti.',
+    },
+  ],
+  en: [
+    {
+      q: 'Does Mnemora work for both high school and university?',
+      a: 'Yes! Mnemora automatically adapts depth, terminology, tables, formulas, and mind maps to your subject and target level — from high school tests to demanding university exams.',
+    },
+    {
+      q: 'What is included in the Free plan?',
+      a: 'You can create a full study project from your PDF/Word/PowerPoint files, generate complete study guides, interactive mind maps, quizzes, and tutor messages with no credit card required.',
+    },
+    {
+      q: 'How is Mnemora different from other study tools?',
+      a: 'Everything lives in one workspace: daily exam schedules, editable study guides with diagrams from your PDFs, classroom lecture transcription, interactive mind maps, Anki flashcards, voice oral exam practice, and graded quizzes.',
+    },
+    {
+      q: 'Can I cancel anytime?',
+      a: 'Absolutely. You can cancel with one click anytime, with no lock-in or hidden fees.',
+    },
+  ],
+  es: [
+    {
+      q: '¿Mnemora sirve para bachillerato y universidad?',
+      a: 'Sí, adapta automáticamente el nivel de profundidad, tablas, fórmulas y mapas mentales a tu asignatura y objetivo.',
+    },
+    {
+      q: '¿Qué incluye el plan gratuito?',
+      a: 'Puedes crear un proyecto completo con tus PDF/Word/PowerPoint, generar guías de estudio, mapas mentales interactivos y tests sin tarjeta de crédito.',
+    },
+    {
+      q: '¿Qué hace diferente a Mnemora?',
+      a: 'Reúne todo en un solo lugar: calendario diario de examen, guías editables, transcripción de clases, mapas mentales, tarjetas Anki, simulador de examen oral y tests corregidos.',
+    },
+    {
+      q: '¿Puedo cancelar cuando quiera?',
+      a: 'Sí, en un solo clic y sin permanencia.',
+    },
+  ],
+  de: [
+    {
+      q: 'Funktioniert Mnemora für Schule und Universität?',
+      a: 'Ja! Mnemora passt Tiefe, Fachsprache, Tabellen, Formeln und Mindmaps automatisch an dein Fach und Zielniveau an.',
+    },
+    {
+      q: 'Was ist im kostenlosen Tarif enthalten?',
+      a: 'Du kannst ein komplettes Lernprojekt aus deinen PDF/Word/PowerPoint-Dateien erstellen, Skripte, Mindmaps und Quizze ohne Kreditkarte testen.',
+    },
+    {
+      q: 'Was unterscheidet Mnemora von anderen Lern-Apps?',
+      a: 'Alles in einem Arbeitsbereich: täglicher Prüfungsplan, bearbeitbare Skripte, Vorlesungsmitschrift, interaktive Mindmaps, Anki-Karten, mündliche Prüfungssimulation und benotete Tests.',
+    },
+    {
+      q: 'Kann ich jederzeit kündigen?',
+      a: 'Ja, jederzeit mit einem Klick ohne Bindung.',
+    },
+  ],
+  fr: [
+    {
+      q: 'Mnemora fonctionne-t-il pour le lycée et l’université ?',
+      a: 'Oui ! Mnemora adapte automatiquement le niveau de détail, les tableaux, les formules et les cartes mentales à votre matière et votre objectif.',
+    },
+    {
+      q: 'Qu’est-ce qui est inclus dans l’offre gratuite ?',
+      a: 'Vous pouvez créer un projet complet avec vos PDF/Word/PowerPoint, générer des fiches de cours, des cartes mentales interactives et des quiz sans carte bancaire.',
+    },
+    {
+      q: 'En quoi Mnemora est-il différent ?',
+      a: 'Tout est réuni au même endroit : planning d’examen quotidien, fiches modifiables, transcription de cours, cartes mentales, flashcards Anki, examen oral à la voix et quiz notés.',
+    },
+    {
+      q: 'Puis-je annuler à tout moment ?',
+      a: 'Oui, en un clic et sans engagement.',
+    },
+  ],
+};
 
-export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLegal }) {
+export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLegal, lang = 'en', onChangeLang }) {
   const [openFaq, setOpenFaq] = useState(0);
   const [previewTab, setPreviewTab] = useState('map'); // 'map' | 'lesson' | 'quiz'
+  const FAQ_ITEMS = FAQ_BY_LANG[lang] || FAQ_BY_LANG.en;
+  const tr = (key, vars) => t(lang, key, vars);
 
   return (
     <div
@@ -61,15 +138,27 @@ export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLega
           </div>
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600 dark:text-slate-300">
-            <a href="#features" className="hover:text-indigo-500 transition">Funzionalità</a>
-            <a href="#pricing" className="hover:text-indigo-500 transition">Prezzi</a>
-            <a href="#faq" className="hover:text-indigo-500 transition">FAQ</a>
+            <a href="#features" className="hover:text-indigo-500 transition">{tr('navFeatures')}</a>
+            <a href="#pricing" className="hover:text-indigo-500 transition">{tr('navPricing')}</a>
+            <a href="#faq" className="hover:text-indigo-500 transition">{tr('navFaq')}</a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            {onChangeLang && (
+              <select
+                value={lang}
+                onChange={(e) => onChangeLang(e.target.value)}
+                aria-label="Language"
+                className="px-2 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-[#3e2133] bg-white dark:bg-[#1c1018] text-slate-700 dark:text-rose-100 cursor-pointer outline-none"
+              >
+                {SUPPORTED_LANGS.map((l) => (
+                  <option key={l.code} value={l.code}>{l.label}</option>
+                ))}
+              </select>
+            )}
             <button
               onClick={toggleTheme}
-              title={theme === 'dark' ? 'Passa a modalità giorno' : 'Passa a modalità notte'}
+              title={theme === 'dark' ? tr('lightMode') : tr('darkMode')}
               className="p-2 rounded-xl border border-slate-200 dark:border-[#3e2133] hover:bg-slate-100 dark:hover:bg-[#1c1018] transition"
             >
               {theme === 'dark' ? <Sun size={16} className="text-amber-400" /> : <Moon size={16} className="text-slate-700" />}
@@ -78,13 +167,13 @@ export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLega
               onClick={() => onOpenAuth('login')}
               className="px-3.5 py-2 text-sm font-bold rounded-xl hover:bg-slate-100 dark:hover:bg-[#1c1018] transition"
             >
-              Accedi
+              {tr('login')}
             </button>
             <button
               onClick={() => onOpenAuth('signup')}
               className="px-4 py-2 text-sm font-bold rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white shadow-lg shadow-indigo-600/25 transition"
             >
-              Inizia Gratis
+              {tr('startFree')}
             </button>
           </div>
         </div>
@@ -97,19 +186,18 @@ export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLega
         <div className="relative max-w-5xl mx-auto text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25">
             <Sparkles size={14} />
-            Scuole Superiori & Università · Metodo di Studio Integrato
+            {tr('heroBadge')}
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08]">
-            Studia più velocemente con{' '}
+            {tr('heroTitle1')}{' '}
             <span className="bg-gradient-to-r from-indigo-500 via-rose-500 to-blue-500 bg-clip-text text-transparent">
-              Mappe Interattive, Compendi e Quiz
+              {tr('heroTitleHighlight')}
             </span>
           </h1>
 
           <p className="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
-            Carica i tuoi PDF, dispense o slide: Mnemora crea il tuo piano di studio giornaliero, genera
-            mappe concettuali interattive stile Algor, compendi completi con formule LaTeX, audio-lezioni e verifiche con voto in trentesimi.
+            {tr('heroSubtitle')}
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-1">
@@ -117,7 +205,7 @@ export default function LandingPage({ theme, toggleTheme, onOpenAuth, onOpenLega
               onClick={() => onOpenAuth('signup')}
               className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-extrabold text-base shadow-xl shadow-indigo-600/30 flex items-center justify-center gap-2 transition hover:-translate-y-0.5"
             >
-              Prova Gratis Ora <ArrowRight size={18} />
+              {tr('tryFreeNow')} <ArrowRight size={18} />
             </button>
             <a
               href="#pricing"

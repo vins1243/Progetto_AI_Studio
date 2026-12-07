@@ -102,6 +102,13 @@ import PublicShareView from './components/PublicShareView.jsx';
 import { exportLessonToWord, exportFullCoursePDF } from './utils/exportUtils.js';
 import { LEGAL_INFO } from './config/legalConfig.js';
 import {
+  SUPPORTED_LANGS,
+  getCurrentLanguage,
+  setCurrentLanguage,
+  getSpeechLocale,
+  t,
+} from './utils/i18n.js';
+import {
   callAiApi,
   streamAiApi,
   fetchUsageQuota,
@@ -707,6 +714,19 @@ function MainAppContent() {
       document.title = "Mnemora";
     }
   }, []);
+
+  // STATO LINGUA AUTOMATICA DA SISTEMA (IT, EN, ES, DE, FR)
+  const [lang, setLang] = useState(() => getCurrentLanguage());
+  const tr = (key, vars) => t(lang, key, vars);
+  const handleChangeLang = (nextLang) => {
+    const normalized = setCurrentLanguage(nextLang);
+    setLang(normalized);
+  };
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = lang;
+    }
+  }, [lang]);
 
   // STATO TEMA GIORNO / NOTTE (DEFAULT: SEGUE IL SISTEMA OPERATIVO IN TEMPO REALE)
   const [theme, setTheme] = useState(() => {
@@ -3335,7 +3355,7 @@ function MainAppContent() {
     }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(rawText.slice(0, 12000));
-    utterance.lang = 'it-IT';
+    utterance.lang = getSpeechLocale(lang);
     utterance.rate = speechRate;
     utterance.onend = () => setIsSpeakingLesson(false);
     utterance.onerror = () => setIsSpeakingLesson(false);
@@ -3392,7 +3412,7 @@ function MainAppContent() {
           </div>
           <div className="flex items-center space-x-2 text-sm text-gray-400">
             <RefreshCw size={16} className="animate-spin text-blue-500" />
-            <span>Avvio di Mnemora...</span>
+            <span>{tr('loadingApp')}</span>
           </div>
         </div>
       </div>
@@ -3405,6 +3425,8 @@ function MainAppContent() {
       <LandingPage
         theme={theme}
         toggleTheme={toggleTheme}
+        lang={lang}
+        onChangeLang={handleChangeLang}
         onOpenAuth={(mode = 'login') => {
           setAuthMode(mode);
           setAuthError('');
@@ -4650,10 +4672,27 @@ function MainAppContent() {
             </button>
           )}
 
+          {/* SELETTORE LINGUA (AUTO DA SISTEMA: IT / EN / ES / DE / FR) */}
+          <select
+            value={lang}
+            onChange={(e) => handleChangeLang(e.target.value)}
+            aria-label="Language"
+            title="Language"
+            className={`text-xs font-bold px-2 py-2 rounded-full border transition shadow-sm cursor-pointer outline-none ${
+              theme === 'light'
+                ? 'bg-rose-50 hover:bg-rose-100 text-rose-900 border-rose-200'
+                : 'bg-geminiDarkSecondary hover:bg-geminiHover text-rose-200 border-geminiBorder'
+            }`}
+          >
+            {SUPPORTED_LANGS.map((l) => (
+              <option key={l.code} value={l.code}>{l.label}</option>
+            ))}
+          </select>
+
           {/* PULSANTE SEMPRE VISIBILE TEMA CHIARO / SCURO */}
           <button
             onClick={toggleTheme}
-            title={theme === 'dark' ? 'Passa a Modalità Giorno (Tema Chiaro)' : 'Passa a Modalità Notte (Tema Scuro)'}
+            title={theme === 'dark' ? tr('lightMode') : tr('darkMode')}
             className={`flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-full border transition shadow-sm ${
               theme === 'light'
                 ? 'bg-rose-50 hover:bg-rose-100 text-rose-900 border-rose-200'
@@ -4661,7 +4700,7 @@ function MainAppContent() {
             }`}
           >
             {theme === 'dark' ? <Sun size={15} className="text-amber-300" /> : <Moon size={15} className="text-rose-700" />}
-            <span className="hidden sm:inline">{theme === 'dark' ? 'Chiaro' : 'Scuro'}</span>
+            <span className="hidden sm:inline">{theme === 'dark' ? tr('lightMode') : tr('darkMode')}</span>
           </button>
 
           {currentView !== 'wizard' && (
@@ -4670,8 +4709,8 @@ function MainAppContent() {
               className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 hover:from-indigo-600 hover:to-blue-500 text-white px-3 sm:px-4 py-2 rounded-full shadow-lg shadow-indigo-700/30 transition transform active:scale-95 whitespace-nowrap shrink-0"
             >
               <Sparkles size={15} className="shrink-0" />
-              <span className="sm:hidden">Nuova</span>
-              <span className="hidden sm:inline">Crea guida allo studio</span>
+              <span className="sm:hidden">{tr('newShort')}</span>
+              <span className="hidden sm:inline">{tr('newGuide')}</span>
             </button>
           )}
           </div>
@@ -4686,9 +4725,9 @@ function MainAppContent() {
             <div className="mb-5 px-1">
               <div className="flex items-center justify-between gap-2">
                 {[
-                  { num: 1, label: 'Data Esame' },
-                  { num: 2, label: 'Metodo & Stile' },
-                  { num: 3, label: 'Fonti & File' }
+                  { num: 1, label: tr('stepDate') },
+                  { num: 2, label: tr('stepMethod') },
+                  { num: 3, label: tr('stepSources') }
                 ].map((step, idx) => {
                   const isActive = wizardStep === step.num;
                   const isDone = wizardStep > step.num;
@@ -4735,7 +4774,7 @@ function MainAppContent() {
                 })}
               </div>
               <div className="mt-2 text-center sm:hidden text-[11px] font-bold text-indigo-500">
-                Passo {wizardStep} di 3 · {wizardStep === 1 ? 'Data Esame' : wizardStep === 2 ? 'Metodo & Stile' : 'Fonti & File'}
+                {tr('stepOf', { step: wizardStep })} · {wizardStep === 1 ? tr('stepDate') : wizardStep === 2 ? tr('stepMethod') : tr('stepSources')}
               </div>
             </div>
             {wizardStep === 1 && (
@@ -5254,12 +5293,12 @@ function MainAppContent() {
                 }`}
               >
                 <ArrowLeft size={14} />
-                <span>Torna alla Home</span>
+                <span>{tr('backHome')}</span>
               </button>
               <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-gray-400">
-                <span>{(activeProject?.schedule || []).length} giorni</span>
+                <span>{(activeProject?.schedule || []).length} {tr('daysUnit')}</span>
                 <span>•</span>
-                <span>{calculateGlobalProgress().completed}/{calculateGlobalProgress().total} lezioni completate</span>
+                <span>{calculateGlobalProgress().completed}/{calculateGlobalProgress().total} {tr('lessonsUnit')}</span>
               </div>
             </div>
 
@@ -5438,10 +5477,10 @@ function MainAppContent() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-600 dark:text-gray-300">
-                    Strumenti del Corso
+                    {tr('courseToolsTitle')}
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-gray-400">
-                    Tutte le funzioni avanzate per preparare questo esame al massimo.
+                    {tr('courseToolsSub')}
                   </p>
                 </div>
               </div>
@@ -5460,9 +5499,9 @@ function MainAppContent() {
                     <GraduationCap size={19} />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">Esame Orale</div>
+                    <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">{tr('toolOralTitle')}</div>
                     <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5 leading-snug">
-                      Simula un&apos;interrogazione a voce con il Professore
+                      {tr('toolOralDesc')}
                     </p>
                   </div>
                 </button>
@@ -5481,13 +5520,13 @@ function MainAppContent() {
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">Mappe Concettuali</span>
+                      <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">{tr('toolMapsTitle')}</span>
                       <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
                         {(activeProject?.conceptMaps || []).length}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5 leading-snug">
-                      Schemi visivi interattivi ed esportabili in PNG
+                      {tr('toolMapsDesc')}
                     </p>
                   </div>
                 </button>
@@ -5505,9 +5544,9 @@ function MainAppContent() {
                     <FileAudio size={19} />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">Sbobina Aula</div>
+                    <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">{tr('toolRecordTitle')}</div>
                     <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5 leading-snug">
-                      Registra la lezione o carica un audio da trascrivere
+                      {tr('toolRecordDesc')}
                     </p>
                   </div>
                 </button>
@@ -5526,13 +5565,13 @@ function MainAppContent() {
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">Banca Errori</span>
+                      <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">{tr('toolErrorsTitle')}</span>
                       <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300">
                         {(activeProject?.errorBank || []).length}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5 leading-snug">
-                      Ripassa gli errori raccolti da Quiz e Vero/Falso
+                      {tr('toolErrorsDesc')}
                     </p>
                   </div>
                 </button>
@@ -5550,9 +5589,9 @@ function MainAppContent() {
                     <BookMarked size={19} />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">Glossario &amp; Formule</div>
+                    <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">{tr('toolGlossaryTitle')}</div>
                     <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5 leading-snug">
-                      Definizioni, cut-off e formule estratte dal corso
+                      {tr('toolGlossaryDesc')}
                     </p>
                   </div>
                 </button>
@@ -5570,9 +5609,9 @@ function MainAppContent() {
                     <Download size={19} />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">Esporta PDF Corso</div>
+                    <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-gray-100">{tr('toolPdfTitle')}</div>
                     <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5 leading-snug">
-                      Scarica tutte le lezioni in un&apos;unica dispensa rilegata
+                      {tr('toolPdfDesc')}
                     </p>
                   </div>
                 </button>
@@ -5643,7 +5682,7 @@ function MainAppContent() {
                     className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-xs font-bold shadow-md shadow-indigo-600/25 transition"
                   >
                     <Sparkles size={14} />
-                    <span>Riprendi studio</span>
+                    <span>{tr('resumeStudy')}</span>
                     <ArrowRight size={14} />
                   </button>
                 )}
@@ -5737,7 +5776,7 @@ function MainAppContent() {
                   }`}
                 >
                   <ArrowLeft size={14} />
-                  <span className="hidden sm:inline">Piano</span>
+                  <span className="hidden sm:inline">{tr('backPlan')}</span>
                 </button>
 
                 {/* SWITCHER STILE ALGOR: COMPENDIO | MAPPA INTERATTIVA */}
@@ -5753,7 +5792,7 @@ function MainAppContent() {
                     }`}
                   >
                     <BookOpen size={13} />
-                    <span>Compendio</span>
+                    <span>{tr('tabCompendium')}</span>
                   </button>
                   <button
                     onClick={() => { handleStopSpeaking(); setLessonStudyTab('mappa'); }}
@@ -5764,7 +5803,7 @@ function MainAppContent() {
                     }`}
                   >
                     <Network size={13} />
-                    <span>Mappa</span>
+                    <span>{tr('tabMap')}</span>
                   </button>
                   <button
                     onClick={() => { handleStopSpeaking(); setLessonStudyTab('flashcards'); }}
@@ -5775,7 +5814,7 @@ function MainAppContent() {
                     }`}
                   >
                     <Layers size={13} />
-                    <span>Flashcard</span>
+                    <span>{tr('tabFlashcards')}</span>
                   </button>
                 </div>
               </div>
@@ -5807,7 +5846,7 @@ function MainAppContent() {
                     title="Ascolta la lezione o genera un Podcast"
                   >
                     {isSpeakingLesson ? <VolumeX size={14} /> : <Headphones size={14} className={lessonMenuOpen === 'audio' ? 'text-white' : 'text-indigo-500'} />}
-                    <span>{isSpeakingLesson ? 'In lettura' : 'Audio'}</span>
+                    <span>{isSpeakingLesson ? tr('btnReading') : tr('btnAudio')}</span>
                     <ChevronDown size={12} className={`transition-transform ${lessonMenuOpen === 'audio' ? 'rotate-180' : ''}`} />
                   </button>
 
@@ -5902,7 +5941,7 @@ function MainAppContent() {
                   title="Simula interrogazione orale a voce su questa lezione"
                 >
                   <GraduationCap size={14} />
-                  <span>Orale</span>
+                  <span>{tr('btnOral')}</span>
                 </button>
 
                 {/* MENU ALTRO (ESPORTA, CONDIVIDI, DSA, FORMATTA, RIGENERA) */}
@@ -5920,7 +5959,7 @@ function MainAppContent() {
                     title="Esporta, condividi, lettura facilitata e strumenti testo"
                   >
                     <MoreHorizontal size={15} />
-                    <span className="hidden sm:inline">Altro</span>
+                    <span className="hidden sm:inline">{tr('btnMore')}</span>
                   </button>
 
                   {lessonMenuOpen === 'more' && (
@@ -6248,7 +6287,7 @@ function MainAppContent() {
                             }`}
                           >
                             {currentSelectedTopic.completed ? <CheckCircle2 size={14} /> : <CheckSquare size={14} />}
-                            <span>{currentSelectedTopic.completed ? 'Studiato ✓' : 'Segna studiato'}</span>
+                            <span>{currentSelectedTopic.completed ? tr('studiedDone') : tr('markStudied')}</span>
                           </button>
                         ) : (
                           <button
@@ -6500,7 +6539,7 @@ function MainAppContent() {
                           className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/30 transition transform active:scale-95"
                         >
                           <Sparkles size={16} />
-                          <span>Genera questa lezione ora</span>
+                          <span>{tr('generateLessonNow')}</span>
                         </button>
                       )}
                     </div>
@@ -6519,7 +6558,7 @@ function MainAppContent() {
                   <span className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-blue-500 flex items-center justify-center shadow-md">
                     <Sparkles size={15} className="text-white" />
                   </span>
-                  <span className="text-xs font-bold">Chiedi al Tutor</span>
+                  <span className="text-xs font-bold">{tr('askTutor')}</span>
                   <Send size={13} className="text-indigo-300" />
                 </button>
               )}
@@ -6720,7 +6759,7 @@ function MainAppContent() {
                             Cosa vuoi studiare oggi?
                           </h1>
                           <p className="text-xs text-slate-500 dark:text-gray-400">
-                            Scegli se aprire una Chat col Tutor oppure gestire i tuoi Progetti di studio.
+                            {tr('homeSubtitle')}
                           </p>
                         </div>
                       </div>
@@ -6749,7 +6788,7 @@ function MainAppContent() {
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="text-base font-extrabold text-slate-900 dark:text-white">Chat</span>
+                              <span className="text-base font-extrabold text-slate-900 dark:text-white">{tr('tabChat')}</span>
                               <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                                 homeTab === 'chats'
                                   ? 'bg-indigo-600 text-white'
@@ -6759,7 +6798,7 @@ function MainAppContent() {
                               </span>
                             </div>
                             <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5 truncate">
-                              Domande libere, tutor veloce e analisi file
+                              {tr('tabChatDesc')}
                             </p>
                           </div>
                         </div>
@@ -6787,7 +6826,7 @@ function MainAppContent() {
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="text-base font-extrabold text-slate-900 dark:text-white">Progetti</span>
+                              <span className="text-base font-extrabold text-slate-900 dark:text-white">{tr('tabProjects')}</span>
                               <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                                 homeTab === 'projects'
                                   ? 'bg-indigo-600 text-white'
@@ -6797,7 +6836,7 @@ function MainAppContent() {
                               </span>
                             </div>
                             <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5 truncate">
-                              Piani d&apos;esame, lezioni, mappe mentali e quiz
+                              {tr('tabProjectsDesc')}
                             </p>
                           </div>
                         </div>
@@ -6810,7 +6849,7 @@ function MainAppContent() {
                       <div className="space-y-4">
                         <div className="flex items-center justify-between gap-2">
                           <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-500 dark:text-gray-400">
-                            I tuoi Progetti ({savedProjects.length})
+                            {tr('yourProjects')} ({savedProjects.length})
                           </h2>
                           <button
                             type="button"
@@ -6818,7 +6857,7 @@ function MainAppContent() {
                             className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-xs font-bold shadow-md shadow-indigo-600/20 transition"
                           >
                             <Plus size={14} />
-                            <span>Nuovo Progetto</span>
+                            <span>{tr('newProject')}</span>
                           </button>
                         </div>
 
